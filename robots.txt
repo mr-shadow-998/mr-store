@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://mr-shadow-998.github.io/mr-store/sitemap.xml

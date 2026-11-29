@@ -1,0 +1,23 @@
+create extension if not exists pgcrypto;
+create table if not exists public.admin_users(user_id uuid primary key references auth.users(id) on delete cascade);
+create table if not exists public.products(id uuid primary key default gen_random_uuid(),name text not null,category text not null,price numeric(12,2) not null check(price>=0),rating numeric(2,1) default 5 check(rating between 1 and 5),review_count integer default 0,description text default '',image_url text,active boolean default true,created_at timestamptz default now());
+create table if not exists public.store_settings(id integer primary key check(id=1),store_name text not null default 'MR Store',whatsapp text not null default '923299812290');
+insert into public.store_settings values(1,'MR Store','923299812290') on conflict(id) do nothing;
+create table if not exists public.ratings(id uuid primary key default gen_random_uuid(),product_id uuid references public.products(id) on delete cascade,rating integer check(rating between 1 and 5),created_at timestamptz default now());
+create or replace function public.is_current_user_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.admin_users where user_id=auth.uid()); $$;
+grant execute on function public.is_current_user_admin() to authenticated;
+alter table public.admin_users enable row level security; alter table public.products enable row level security; alter table public.store_settings enable row level security; alter table public.ratings enable row level security;
+create policy "admin own row" on public.admin_users for select to authenticated using(user_id=auth.uid());
+create policy "public products" on public.products for select to anon,authenticated using(active=true or public.is_current_user_admin());
+create policy "admin products" on public.products for all to authenticated using(public.is_current_user_admin()) with check(public.is_current_user_admin());
+create policy "public settings" on public.store_settings for select to anon,authenticated using(true);
+create policy "admin settings" on public.store_settings for all to authenticated using(public.is_current_user_admin()) with check(public.is_current_user_admin());
+create policy "public rate" on public.ratings for insert to anon,authenticated with check(rating between 1 and 5);
+create policy "read ratings" on public.ratings for select to anon,authenticated using(true);
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('product-images','product-images',true,5242880,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=true,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+create policy "public view images" on storage.objects for select to anon,authenticated using(bucket_id='product-images');
+create policy "admin upload images" on storage.objects for insert to authenticated with check(bucket_id='product-images' and public.is_current_user_admin());
+create policy "admin update images" on storage.objects for update to authenticated using(bucket_id='product-images' and public.is_current_user_admin()) with check(bucket_id='product-images' and public.is_current_user_admin());
+create policy "admin delete images" on storage.objects for delete to authenticated using(bucket_id='product-images' and public.is_current_user_admin());
+-- After creating admin user, replace UUID and run:
+-- insert into public.admin_users(user_id) values('YOUR-AUTH-USER-UUID');
