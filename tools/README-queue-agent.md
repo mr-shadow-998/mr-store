@@ -2,8 +2,8 @@
 
 1. Google AI Studio kholein: https://aistudio.google.com/app/apikey
 2. Create API key par click karein. Sirf free-tier eligible project use karein; billing/payment method enable na karein.
-3. API key copy karein. Isay ChatGPT, que.txt, ans.txt, help.txt, GitHub ya kisi public file mein paste na karein.
-4. start-agent.bat ko Desktop par download/save karein aur double-click karein. Clipboard se key read hogi, Windows DPAPI CurrentUser se encrypt hogi, aur clipboard clear kar di jayegi.
+3. Agar Gemini API key mil jaye to copy karein. Isay ChatGPT, que.txt, ans.txt, help.txt, GitHub ya kisi public file mein paste na karein.
+4. start-agent.bat ko Desktop par download/save karein aur double-click karein. Clipboard mein key ho to Windows DPAPI CurrentUser se encrypt hogi aur clipboard clear kar di jayegi. Key na ho to watcher monitor-only mode mein install hoga; key baad mein copy karke launcher dobara chalaya ja sakta hai.
 5. Windows Task Scheduler mein MR Store Queue Agent task banega. PC on aur Windows account logged in hona chahiye.
 6. Desktop que.txt mein nayi instruction likhein. Har 60 seconds mein queue check hogi. Jawab ans.txt mein aur blocker help.txt mein aayega.
 7. Purani queue ko setup ke waqt process nahi kiya jata. Setup ke baad que.txt ko edit karke naya task dein.
