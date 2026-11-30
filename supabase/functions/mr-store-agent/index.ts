@@ -47,6 +47,9 @@ Deno.serve(async (req: Request) => {
   const privateCase = /(order|tracking|track|parcel|delivery address|address|phone number|mobile number|refund|return|exchange|payment|bank|account|otp|password|cnic|card number|personal details|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\+?92|0)?3\d{9}|\b\d{10,13}\b|\b\d{5}-\d{7}-\d\b)/i;
   if (privateCase.test(message)) return json({ answer: "Is mamlay mein aapki privacy aur order details ki wajah se human support behtar rahegi. Meherbani karke WhatsApp par rabta karein: +92 315 6282150. Email: lurob1000@gmail.com.", handoff: true }, 200, origin);
 
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) return json({ error: "AI is not activated yet. Free quick-help remains available." }, 503, origin);
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceRole) return json({ error: "Secure rate limiter is not configured." }, 503, origin);
@@ -59,9 +62,6 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: "Secure rate limiter is temporarily unavailable." }, 503, origin);
   }
-
-  const apiKey = Deno.env.get("GEMINI_API_KEY");
-  if (!apiKey) return json({ error: "AI is not activated yet. Free quick-help remains available." }, 503, origin);
 
   let catalogue = "No live catalogue data available.";
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
