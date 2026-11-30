@@ -1,69 +1,63 @@
 # MR Store
 
-Premium accessories storefront hosted on GitHub Pages with Supabase database and admin authentication.
+Premium electronics and accessories storefront hosted on GitHub Pages with Supabase database and admin authentication.
 
-## Live site
+## Live store
 https://mr-shadow-998.github.io/mr-store/
 
-## Store configuration
+## Brand and configuration
+- Store: MR Store
 - WhatsApp: +92 315 6282150
 - Support email: lurob1000@gmail.com
-- Markup target: 40%
+- Supplier markup target: 40%
 - Currency: PKR
-- Theme: premium dark charcoal and champagne gold
+- Visual direction: dark emerald, charcoal and champagne gold; responsive premium storefront.
+- Hero artwork: local lightweight SVG; no third-party hero image request.
+- Fonts: system font stack to reduce render-blocking external requests.
 
 ## Current features
-- Product catalogue, search, category filter, sort, cart and WhatsApp order handoff.
-- Admin login, product add/edit/delete, store settings, password update.
+- Product catalogue, search, category filter, sort, ratings, cart and WhatsApp order handoff.
+- Admin login, product add/edit/delete, store settings and password update.
 - Supplier import approval queue: pending items do not appear on the public storefront. Admin can approve and publish or reject.
-- Admin supports bulk CSV import (product name + supplier cost columns required); every imported row enters the pending approval queue. This is a generic CSV importer, not a verified Markaz-specific API connector.
-- Free scripted customer FAQ fallback.
-- Global click acknowledgement/progress indicator on interactive controls and forms.
-- Supabase Edge Function `mr-store-agent` deployed with database-backed per-IP rate limits (12/minute and 100/day), message-size limits and approved-catalogue context; ready for a Gemini API key.
-- The AI rate-limit table and RPC are created by `supabase/upgrade_v1_3_ai_rate_limits.sql` and have been applied to the connected Supabase project.
+- Generic CSV importer: imported supplier rows remain pending until owner approval. This is not a live Markaz API connector.
+- Free scripted FAQ fallback for customer support.
+- Global click acknowledgement, progress indicator and form feedback.
+- Custom premium category showcase and local SVG hero art.
 
-## Customer AI activation (not yet active)
-The Edge Function is deployed at:
-`https://mloaepvdcnnmsmaewasc.supabase.co/functions/v1/mr-store-agent`
+## Supabase customer-support agent
+- Edge Function: `mr-store-agent`
+- Live endpoint: `https://mloaepvdcnnmsmaewasc.supabase.co/functions/v1/mr-store-agent`
+- Deployed version: 4
+- Source: `supabase/functions/mr-store-agent/index.ts`
+- Uses Gemini Flash only when the server-side secret `GEMINI_API_KEY` is configured.
+- Uses the private `ai_rate_limits` table and `consume_ai_rate_limit` RPC for per-IP limits (12 requests/minute and 100/day).
+- Order, payment, delivery, return/refund and personal-data questions are handed to human support instead of being sent to the model.
+- The Gemini key has NOT been configured yet. Until it is added, the widget uses the free scripted FAQ fallback and makes no model requests.
 
-It expects a secret named `GEMINI_API_KEY` in Supabase Edge Function Secrets. The secret has NOT been configured. Until it is added, the customer-help widget automatically uses the local free FAQ fallback and the AI assistant does not make external model requests.
+### Activate Gemini (when ready)
+1. Open Google AI Studio: https://aistudio.google.com/app/apikey
+2. Create a Gemini API key under the user's own Google account.
+3. In Supabase Dashboard, open Edge Functions → Secrets.
+4. Add the secret name `GEMINI_API_KEY` and paste the key value.
+5. Never place this key in GitHub, browser JavaScript, HTML, public files or chat.
 
-Google AI Studio API key creation:
-https://aistudio.google.com/app/apikey
-
-After a key is created, add it in Supabase Dashboard → Edge Functions → Secrets as `GEMINI_API_KEY`. Never place it in this public repository, browser JavaScript, HTML, or chat.
-
-Google's Gemini API currently lists a free tier for selected models; availability, limits, and terms can change. Free-tier content may be used to improve Google's products. Check the current official pricing and terms before using customer data:
-https://ai.google.dev/gemini-api/docs/pricing
+Google's Gemini API lists a free tier for selected models, with changing quotas and terms. Google states free-tier content may be used to improve its products. Do not send customer personal/order data to the model. See https://ai.google.dev/gemini-api/docs/pricing.
 
 ## Markaz supplier integration
-Markaz's official website lists an `Export to my store` workflow and a separate product-data export resource:
-- https://www.markaz.app/export-to-store
-- https://www.markaz.app/export-product-data
-
-A public reseller API and credentials have NOT been verified. No private app endpoint or unofficial scraping is used. A support email draft requesting official API/export documentation was prepared but NOT sent. Until Markaz confirms an approved integration method, supplier products must be imported manually into the approval queue.
-
-Markaz official Pakistan contact listed on its website: hello@markaz.app / +92 302 2222277.
+- Official Markaz export workflows are available:
+  - https://www.markaz.app/export-to-store
+  - https://www.markaz.app/export-product-data
+- Public reseller API documentation and account access have not been verified.
+- An email asking Markaz for official API/partner documentation was SENT to hello@markaz.app from the connected Gmail account on 2026-11-30.
+- Until Markaz confirms an approved integration, supplier products must be imported manually through CSV and reviewed in the approval queue.
+- Markaz order placement, live stock checks and shipment tracking remain manual.
 
 ## Security
 - Browser config contains only the Supabase public URL and publishable key.
-- Never add a Supabase service-role key, Gemini API key, OpenAI API key, or Markaz secret to this repository.
-- Edge Function currently has a lightweight in-memory request throttle; for higher traffic, add persistent per-user/IP rate limiting and monitoring before scaling.
+- Never add Supabase service-role, Gemini, OpenAI or Markaz secrets to this repository.
+- The rate-limit table has RLS enabled and no public policies; only the server-side Edge Function uses its service-role access.
 - Admin users authenticate with Supabase Auth and must exist in `public.admin_users`.
+- Supabase still reports the warning that leaked-password protection is disabled; enable it in Authentication settings.
 
 ## Deployment
-GitHub Pages is configured for the repository's main branch. Commits to main publish automatically after GitHub Pages finishes its build.
-
-
-## Customer support AI (server-side)
-- Supabase Edge Function: `mr-store-agent` (deployed, version 4).
-- Source: `supabase/functions/mr-store-agent/index.ts`.
-- The function uses a server-side `GEMINI_API_KEY` secret and the Gemini Flash API. No AI key is stored in the browser or this repository.
-- Add `GEMINI_API_KEY` under Supabase Dashboard → Edge Functions → Secrets to activate AI answers. Until then, the website uses the free scripted FAQ fallback.
-- The function applies per-IP minute/day limits using the private `ai_rate_limits` table. Order, payment, delivery, return/refund, and personal-data questions are handed to WhatsApp support instead of being sent to the model.
-- Free Gemini API usage is quota-limited; Google states free-tier content may be used to improve Google products. Do not send customer personal or order data to the model.
-
-## Markaz supplier workflow
-- Public Markaz merchant API documentation/access has not been verified.
-- The existing dashboard supports Markaz CSV import to the approval queue; items stay pending until the owner approves them.
-- Markaz order placement and stock confirmation remain manual unless Markaz provides an official API for this account.
+GitHub Pages is configured for the repository's `main` branch. Commits to `main` publish automatically after GitHub Pages finishes its build.
