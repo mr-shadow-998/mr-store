@@ -18,7 +18,8 @@ https://mr-shadow-998.github.io/mr-store/
 - Supplier import approval queue: pending items do not appear on the public storefront. Admin can approve and publish or reject.
 - Free scripted customer FAQ fallback.
 - Global click acknowledgement/progress indicator on interactive controls and forms.
-- Supabase Edge Function `mr-store-agent` deployed and ready for a Gemini API key.
+- Supabase Edge Function `mr-store-agent` deployed with database-backed per-IP rate limits (12/minute and 100/day), message-size limits and approved-catalogue context; ready for a Gemini API key.
+- The AI rate-limit table and RPC are created by `supabase/upgrade_v1_3_ai_rate_limits.sql` and have been applied to the connected Supabase project.
 
 ## Customer AI activation (not yet active)
 The Edge Function is deployed at:
