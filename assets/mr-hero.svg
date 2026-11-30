@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" fill="none">
+<defs>
+ <linearGradient id="gold" x1="140" y1="80" x2="760" y2="650" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0c9"/><stop offset=".35" stop-color="#d9b16d"/><stop offset="1" stop-color="#8b6635"/></linearGradient>
+ <linearGradient id="glass" x1="260" y1="100" x2="630" y2="660" gradientUnits="userSpaceOnUse"><stop stop-color="#27372d"/><stop offset="1" stop-color="#090f0b"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5e6c7"/><stop offset=".5" stop-color="#a6a69a"/><stop offset="1" stop-color="#4b5149"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#c99c55" stop-opacity=".3"/><stop offset="1" stop-color="#c99c55" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="22"/><feOffset dy="24"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="470" cy="390" rx="405" ry="340" fill="url(#halo)"/>
+<circle cx="475" cy="385" r="292" stroke="url(#gold)" stroke-opacity=".28" stroke-width="1.4"/>
+<circle cx="475" cy="385" r="255" stroke="#d5ad68" stroke-opacity=".13" stroke-dasharray="3 11"/>
+<g filter="url(#shadow)" transform="rotate(-8 480 380)">
+ <rect x="300" y="108" width="270" height="500" rx="42" fill="#111a13" stroke="url(#gold)" stroke-width="4"/>
+ <rect x="313" y="122" width="244" height="472" rx="31" fill="url(#glass)" stroke="#71816f" stroke-opacity=".4"/>
+ <rect x="390" y="133" width="90" height="13" rx="7" fill="#030705"/>
+ <circle cx="435" cy="353" r="95" stroke="url(#gold)" stroke-width="2" stroke-opacity=".6"/>
+ <circle cx="435" cy="353" r="76" fill="#16251b" stroke="#d5ad68" stroke-opacity=".4"/>
+ <path d="M380 374c18-53 41-77 65-77s47 24 65 77" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+ <path d="M392 400h86" stroke="#e7d0a3" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>
+ <text x="435" y="495" text-anchor="middle" fill="#f1d7a6" font-family="Georgia,serif" font-size="29" letter-spacing="4">MR</text>
+ <text x="435" y="520" text-anchor="middle" fill="#c9b58e" font-family="Arial,sans-serif" font-size="8" letter-spacing="5">SIGNATURE TECH</text>
+</g>
+<g filter="url(#shadow)" transform="rotate(9 680 270)">
+ <rect x="640" y="120" width="95" height="150" rx="35" fill="#151c16" stroke="url(#gold)" stroke-width="3"/>
+ <rect x="652" y="132" width="71" height="126" rx="27" fill="#0a100c"/>
+ <path d="M671 168c-13 0-18 13-18 29v23c0 13 8 20 17 20 11 0 17-8 17-20v-32c0-12-6-20-16-20Z" fill="url(#silver)"/>
+ <path d="M703 168c13 0 18 13 18 29v23c0 13-8 20-17 20-11 0-17-8-17-20v-32c0-12 6-20 16-20Z" fill="url(#silver)"/>
+</g>
+<g filter="url(#shadow)" transform="rotate(8 690 520)">
+ <rect x="628" y="420" width="125" height="145" rx="35" fill="#111a13" stroke="url(#gold)" stroke-width="3"/>
+ <rect x="642" y="434" width="97" height="117" rx="26" fill="#26352a"/>
+ <circle cx="690" cy="490" r="35" stroke="url(#gold)" stroke-width="4"/>
+ <path d="M690 460v30l20 13" stroke="#f2dfb9" stroke-width="4" stroke-linecap="round"/>
+ <rect x="666" y="410" width="48" height="16" rx="8" fill="#8f7047"/>
+ <rect x="666" y="558" width="48" height="16" rx="8" fill="#8f7047"/>
+</g>
+<g transform="translate(100 500) rotate(-12)">
+ <rect x="0" y="0" width="110" height="86" rx="23" fill="#111a13" stroke="url(#gold)" stroke-width="2.5"/>
+ <circle cx="34" cy="43" r="19" stroke="url(#gold)" stroke-width="3"/>
+ <circle cx="77" cy="43" r="19" stroke="url(#gold)" stroke-width="3"/>
+ <circle cx="34" cy="43" r="7" fill="#d5ad68" fill-opacity=".6"/>
+ <circle cx="77" cy="43" r="7" fill="#d5ad68" fill-opacity=".6"/>
+</g>
+<g fill="#f2d8a4"><circle cx="182" cy="186" r="4"/><circle cx="770" cy="350" r="5"/><circle cx="270" cy="650" r="3"/><circle cx="790" cy="610" r="3"/></g>
+<path d="M90 360h110M700 75h90M760 680h80" stroke="#d5ad68" stroke-opacity=".4"/>
+</svg>
