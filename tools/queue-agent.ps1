@@ -153,7 +153,7 @@ while ($true) {
     $hash = Get-Hash $queueText
     if ($queueText.Trim() -and $hash -ne $state.lastHash -and $hash -ne $state.failedHash) {
       Add-Content -LiteralPath (Join-Path $AgentRoot "agent.log") -Value ("[" + (Get-Date -Format s) + "] New queue request detected.") -Encoding UTF8
-      $sensitive = '(?i)(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|sb_secret_[A-Za-z0-9_-]+|[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}|\\b(?:\\+?92|0)?3\\d{9}\\b|\\b\\d{5}-\\d{7}-\\d\\b|password|passcode|OTP|CNIC|bank details|card number|delivery address|order number|tracking number)'
+      $sensitive = '(?i)(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|xox[baprs]-[A-Za-z0-9-]+|AKIA[0-9A-Z]{16}|-----BEGIN PRIVATE KEY-----|[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}|\\b(?:\\+?92|0)?3\\d{9}\\b|\\b\\d{5}-\\d{7}-\\d\\b|password|passcode|OTP|CNIC|bank details|card number|delivery address|order number|tracking number)'
       if ($queueText -match $sensitive) {
         Add-Help "que.txt mein email, phone, account/order detail ya secret jaisi sensitive information mili. Privacy ke liye is request ko Google AI ko nahi bheja. Sensitive detail hata kar request dobara likhein."
         $state.failedHash = $hash
