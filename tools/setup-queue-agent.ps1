@@ -69,8 +69,7 @@ Write-Output "Stop: Desktop\MR-Store-Agent\STOP_AGENT file banayein."
     Set-Clipboard -Value ""
   }
 } elseif (!(Test-Path -LiteralPath $KeyFile)) {
-  Add-Content -LiteralPath $Help -Value ("[" + (Get-Date -Format s) + "] Gemini API key clipboard mein nahi mili. Google AI Studio mein key create karke copy karein, phir launcher dobara chalayein. Key ko que.txt ya ChatGPT chat mein paste na karein.") -Encoding UTF8
-  throw "Clipboard mein valid Gemini API key nahi mili. Key ko chat mein paste na karein."
+  Add-Content -LiteralPath $Help -Value ("[" + (Get-Date -Format s) + "] Queue watcher monitor-only mode mein install hoga. AI task execute karne ke liye Google AI Studio ki free-tier Gemini key clipboard mein copy karke launcher dobara chalayein. Key ko que.txt ya ChatGPT chat mein paste na karein.") -Encoding UTF8
 }
 $watcherUrl = "https://raw.githubusercontent.com/mr-shadow-998/mr-store/main/tools/queue-agent.ps1"
 $Watcher = Join-Path $AgentRoot "queue-agent.ps1"
