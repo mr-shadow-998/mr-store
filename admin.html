@@ -57,6 +57,14 @@
 <label>Stock status<select id="qStock"><option value="unknown">Not confirmed</option><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option></select></label>
 <button class="btn">Add to approval queue</button><p id="queueMsg" role="status"></p>
 </form>
+<hr>
+<h2>Bulk import Markaz CSV</h2>
+<p class="admin-note">Markaz se product data ki CSV export file download karein aur yahan upload karein. Har imported product pehle Pending rahega; aapki approval ke baghair website par publish nahi hoga. Excel (.xlsx) ke bajaye CSV file use karein.</p>
+<form id="csvImportForm" class="queue-form">
+<label>Markaz CSV file<input id="csvFile" type="file" accept=".csv,text/csv" required></label>
+<button class="btn" type="submit">Import CSV to approval queue</button>
+<p id="csvMsg" role="status"></p>
+</form>
 </section>
 <section id="settingsTab" class="panel" hidden><h2>Store settings</h2>
 <form id="settingsForm"><label>WhatsApp number<input id="whatsapp" required></label><label>Store name<input id="storeName" required></label><button class="btn">Save settings</button></form><p id="settingsMsg"></p></section>
