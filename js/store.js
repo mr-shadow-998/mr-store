@@ -63,20 +63,27 @@ function drawBag() {
   if (totalNode) totalNode.textContent = money(total);
 }
 async function init() {
-  if (db) {
-    try {
-      const [productResult, settingsResult] = await Promise.all([
-        db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at")
-          .eq("active", true).eq("approval_status", "approved").order("created_at", { ascending: false }).limit(80),
-        db.from("store_settings").select("store_name,whatsapp").eq("id", 1).maybeSingle()
-      ]);
-      if (productResult.error) throw productResult.error;
-      products = productResult.data || [];
-      if (settingsResult.data) settings = Object.assign({}, settings, settingsResult.data);
-    } catch (error) {
-      console.warn("MR Store data load failed:", error && error.message ? error.message : error);
-      if (window.MRNotify) window.MRNotify("Store data load nahi hui. Dobara refresh karein.");
+  const needsCatalogue = !!(document.querySelector("#featured") || document.querySelector("#products"));
+  const needsSettings = !!(document.querySelector("#contactWA") || document.querySelector("#cart"));
+  if (!db || (!needsCatalogue && !needsSettings)) { render(); return; }
+  try {
+    const requests = [];
+    const productIndex = needsCatalogue ? requests.push(
+      db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at")
+        .eq("active", true).eq("approval_status", "approved").order("created_at", { ascending: false }).limit(80)
+    ) - 1 : -1;
+    const settingsIndex = needsSettings ? requests.push(
+      db.from("store_settings").select("store_name,whatsapp").eq("id", 1).maybeSingle()
+    ) - 1 : -1;
+    const results = await Promise.all(requests);
+    if (productIndex >= 0) {
+      if (results[productIndex].error) throw results[productIndex].error;
+      products = results[productIndex].data || [];
     }
+    if (settingsIndex >= 0 && results[settingsIndex].data) settings = Object.assign({}, settings, results[settingsIndex].data);
+  } catch (error) {
+    console.warn("MR Store data load failed:", error && error.message ? error.message : error);
+    if (window.MRNotify) window.MRNotify("Store data load nahi hui. Dobara refresh karein.");
   }
   render();
 }
