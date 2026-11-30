@@ -26,13 +26,14 @@
   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.supabaseAnonKey,'Authorization':'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({message:q,history})});
   const data=await res.json().catch(()=>({}));
   if(!res.ok||!data.answer)throw new Error(data.error||'AI is not ready');
-  history.push({role:'user',text:q},{role:'model',text:data.answer});return data.answer;
+  if(!data.handoff)history.push({role:'user',text:q},{role:'model',text:data.answer});
+  return {answer:data.answer,handoff:!!data.handoff};
  }
  function addWhatsApp(q){const a=document.createElement('a');a.href='https://wa.me/'+phone+'?text='+encodeURIComponent('MR Store help: '+q);a.target='_blank';a.rel='noopener';a.textContent='WhatsApp par support se rabta karein';a.style.cssText='display:block;color:#d5ad68;margin:8px 0 8px 6px;font-size:12px';log.appendChild(a);}
  launch.addEventListener('click',()=>{box.classList.toggle('open');if(!log.childElementCount)add('Assalam o Alaikum! MR Store mein khush aamdeed. Main products aur store ke basic sawalat mein madad kar sakta hoon.');});
  box.querySelector('#mr-help-close').addEventListener('click',()=>box.classList.remove('open'));
  form.addEventListener('submit',async e=>{e.preventDefault();const q=input.value.trim();if(!q||send.disabled)return;add(q,'user');input.value='';send.disabled=true;send.textContent='...';status.textContent='Aapka sawal process ho raha hai...';
-  try{const a=await ask(q);add(a);status.textContent='MR Store support';}
+  try{const result=await ask(q);add(result.answer);if(result.handoff)addWhatsApp(q);status.textContent=result.handoff?'Human support required':'MR Store support';}
   catch{const a=fallback(q);add(a);addWhatsApp(q);status.textContent='Free quick-help mode · AI key abhi configure nahi';}
   finally{send.disabled=false;send.textContent='SEND';input.focus();}
  });
