@@ -6,5 +6,6 @@ window.MR_CONFIG={
   supportEmail:"lurob1000@gmail.com",
   storeName:"MR Store",
   currency:"Rs.",
-  markupPercent:40
+  markupPercent:40,
+  aiEnabled:false
 };
