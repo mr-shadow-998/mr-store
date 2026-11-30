@@ -28,9 +28,10 @@ function card(p) {
 }
 function render() {
   const featured = document.querySelector("#featured");
-  if (featured) featured.innerHTML = products.slice(0, 4).map(card).join("") || emptyState();
+  if (featured) { featured.setAttribute("aria-busy", "false"); featured.innerHTML = products.slice(0, 4).map(card).join("") || emptyState(); }
   const list = document.querySelector("#products");
   if (list) {
+    list.setAttribute("aria-busy", "false");
     const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
     const category = document.querySelector("#category");
     if (category) category.innerHTML = '<option value="">All categories</option>' + categories.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("");
