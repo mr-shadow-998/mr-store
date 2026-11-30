@@ -47,10 +47,11 @@ Google lists free input/output tokens for selected Gemini models and changing qu
 ## Markaz supplier integration
 - Official Markaz Export to My Store workflow: https://www.markaz.app/export-to-store
 - Official guide: https://www.markaz.app/blog-post/sell-markaz-products-on-shopify-woocommerce
-- Public reseller API documentation and account access are not verified. No unofficial/private endpoint is used.
+- No public Markaz reseller API documentation or custom-site API access has been verified. The similarly named Markaaz developer portal is a different business-data company, not Markaz Pakistan. No unofficial/private endpoint is used.
+- Markaz's dropshipping portal advertises inventory/order-tracking automation for Shopify; that is not a documented API/connector for this custom GitHub Pages site. Markaz's new inCart shop builder is a separate Markaz-hosted storefront, not an API for MR Store.
 - Two API/partner access request emails were sent to hello@markaz.app from the connected Gmail account on 2026-11-30; no reply was found at the latest check.
 - Markaz export allows up to 50 products per export and 100 new products per day. Product variants, images, descriptions and SKUs are included.
-- Markaz states each customer order still needs to be placed manually through the reseller account; live stock/order API automation is not documented.
+- For the Export to My Store CSV workflow, Markaz says each customer order is placed manually through the reseller account. Shopify portal automation is a separate integration; no custom-site live stock/order API access has been verified.
 - For MR Store, export products at 0% extra profit/margin. Import the CSV in Admin → Supplier approvals → Bulk import Markaz CSV. All imported products remain pending until the owner approves them.
 - Markaz export pricing can include product price, delivery fee, COD fee and profit. Review the export price breakdown before using the 40% markup so delivery/COD is not accidentally marked up twice.
 - Do not assume imported stock is live. Confirm availability before accepting orders.
