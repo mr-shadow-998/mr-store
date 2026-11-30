@@ -1,0 +1,27 @@
+/* MR Store free support helper. This is a local FAQ assistant, not an LLM/API. */
+(()=>{
+  const cfg=window.MR_CONFIG||{};
+  const phone=String(cfg.whatsapp||'923156282150').replace(/\D/g,'');
+  const email=cfg.supportEmail||'lurob1000@gmail.com';
+  const css=`#mr-help-launch{position:fixed;right:18px;bottom:18px;z-index:9998;background:#172219;color:#fff;border:1px solid #b18d53;border-radius:999px;padding:13px 18px;font:600 13px Arial;box-shadow:0 5px 24px #0003;cursor:pointer}#mr-help-box{position:fixed;right:18px;bottom:76px;width:min(355px,calc(100vw - 36px));height:440px;max-height:70vh;background:#fff;border:1px solid #b18d53;border-radius:14px;z-index:9999;box-shadow:0 12px 45px #0003;display:none;overflow:hidden;font:14px Arial;color:#222}#mr-help-box.open{display:flex;flex-direction:column}#mr-help-head{background:#172219;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}#mr-help-head small{display:block;color:#d7c29c;margin-top:4px}#mr-help-close{background:transparent;color:#fff;border:0;font-size:20px;cursor:pointer}#mr-help-log{padding:12px;overflow:auto;flex:1;background:#faf9f6}#mr-help-log p{white-space:pre-wrap;line-height:1.45;padding:10px 12px;border-radius:10px;margin:7px 0;max-width:90%;background:#eee}#mr-help-log p.user{background:#e6efe7;margin-left:auto}#mr-help-form{display:flex;gap:6px;padding:10px;border-top:1px solid #eee}#mr-help-input{min-width:0;flex:1;padding:11px;border:1px solid #ddd;border-radius:8px}#mr-help-form button{background:#172219;color:#fff;border:0;border-radius:8px;padding:0 13px}#mr-help-links{padding:0 12px 10px;font-size:12px}#mr-help-links a{color:#74552b}`;
+  const style=document.createElement('style');style.textContent=css;document.head.appendChild(style);
+  const launch=document.createElement('button');launch.id='mr-help-launch';launch.type='button';launch.textContent='MR Store Help';
+  const box=document.createElement('section');box.id='mr-help-box';box.setAttribute('aria-label','MR Store customer help');
+  box.innerHTML=`<div id="mr-help-head"><div><strong>MR Store Help</strong><small>Free quick answers · Roman Urdu / English</small></div><button id="mr-help-close" aria-label="Close">×</button></div><div id="mr-help-log" aria-live="polite"></div><div id="mr-help-links"><a href="https://wa.me/${phone}" target="_blank" rel="noopener">WhatsApp support</a> · <a href="mailto:${email}">Email</a></div><form id="mr-help-form"><input id="mr-help-input" autocomplete="off" placeholder="Apna sawal likhein..." aria-label="Your question"><button type="submit">Send</button></form>`;
+  document.body.append(launch,box);
+  const log=box.querySelector('#mr-help-log'),form=box.querySelector('#mr-help-form'),input=box.querySelector('#mr-help-input');
+  function add(text,who='bot'){const p=document.createElement('p');p.className=who;p.textContent=text;log.appendChild(p);log.scrollTop=log.scrollHeight;}
+  function reply(q){const s=q.toLowerCase();
+    if(/hello|hi|salam|assalam|aoa/.test(s))return 'Assalam o Alaikum! MR Store mein khush aamdeed. Aap product, order, delivery ya return ke bare mein pooch sakte hain.';
+    if(/price|qeemat|rate|cost/.test(s))return 'Product ki current price website par product page par check karein. Agar kisi item ki price confirm karni ho to WhatsApp par product ka naam bhejein.';
+    if(/delivery|shipping|dispatch|deliver|kab mile/.test(s))return 'Delivery details order aur location ke mutabiq confirm hoti hain. Apna order number WhatsApp support par bhejein.';
+    if(/return|refund|wapas|exchange/.test(s))return 'MR Store return/refund requests handle karta hai. Exact eligibility aur process confirm karne ke liye order number ke sath WhatsApp support se rabta karein.';
+    if(/order|track|tracking|status/.test(s))return 'Order status check karne ke liye apna order number WhatsApp support par bhejein. Team aapko update degi.';
+    if(/payment|pay|cash|cod|bank/.test(s))return 'Payment ke available tareeqe order confirm karte waqt support team se verify karein. Kisi personal account mein payment bhejne se pehle official confirmation zaroor lein.';
+    if(/product|stock|available|maujood/.test(s))return 'Product ki availability website par check karein. Stock confirm karne ke liye product ka naam WhatsApp par bhejein.';
+    return 'Is sawal ka jawab mere free quick-help mode mein available nahi. Main aapko store owner/support tak bhej raha hoon. Neeche WhatsApp par apna sawal bhej dein.';
+  }
+  launch.addEventListener('click',()=>{box.classList.toggle('open');if(!log.childElementCount)add('Assalam o Alaikum! Main MR Store ka free quick-help assistant hoon. Main basic sawalat mein madad kar sakta hoon; zaroorat par aapko owner/support se connect karunga.');});
+  box.querySelector('#mr-help-close').addEventListener('click',()=>box.classList.remove('open'));
+  form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,'user');const a=reply(q);add(a);if(/not available|owner\/support/.test(a)){const link=document.createElement('a');link.href=`https://wa.me/${phone}?text=${encodeURIComponent('MR Store help: '+q)}`;link.target='_blank';link.rel='noopener';link.textContent='WhatsApp par support se rabta karein';link.style.display='block';link.style.margin='8px 0';log.appendChild(link);}input.value='';});
+})();
