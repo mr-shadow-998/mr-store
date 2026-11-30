@@ -44,13 +44,13 @@ Deno.serve(async (req: Request) => {
   const message = String(body.message || "").trim().slice(0, 1200);
   if (!message || message.length > 1200) return json({ error: "Please enter a message of 1–1200 characters." }, 400, origin);
 
-  const privateCase = /(order|tracking|track|parcel|delivery address|address|phone number|mobile number|refund|return|exchange|payment|bank|account|otp|password|cnic|card number|personal details)/i;
+  const privateCase = /(order|tracking|track|parcel|delivery address|address|phone number|mobile number|refund|return|exchange|payment|bank|account|otp|password|cnic|card number|personal details|[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}|(?:\\+?92|0)?3\\d{9}|\\b\\d{10,13}\\b|\\b\\d{5}-\\d{7}-\\d\\b)/i;
   if (privateCase.test(message)) return json({ answer: "Is mamlay mein aapki privacy aur order details ki wajah se human support behtar rahegi. Meherbani karke WhatsApp par rabta karein: +92 315 6282150. Email: lurob1000@gmail.com.", handoff: true }, 200, origin);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceRole) return json({ error: "Secure rate limiter is not configured." }, 503, origin);
-  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown").split(",")[0].trim();
+  const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
   try {
     const ipHash = await hashIp(ip, serviceRole);
     const minuteAllowed = await allowRequest(supabaseUrl, serviceRole, ipHash, "minute", 60, 12);
