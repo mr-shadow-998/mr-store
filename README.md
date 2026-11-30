@@ -16,6 +16,7 @@ https://mr-shadow-998.github.io/mr-store/
 - Product catalogue, search, category filter, sort, cart and WhatsApp order handoff.
 - Admin login, product add/edit/delete, store settings, password update.
 - Supplier import approval queue: pending items do not appear on the public storefront. Admin can approve and publish or reject.
+- Admin supports bulk CSV import (product name + supplier cost columns required); every imported row enters the pending approval queue. This is a generic CSV importer, not a verified Markaz-specific API connector.
 - Free scripted customer FAQ fallback.
 - Global click acknowledgement/progress indicator on interactive controls and forms.
 - Supabase Edge Function `mr-store-agent` deployed with database-backed per-IP rate limits (12/minute and 100/day), message-size limits and approved-catalogue context; ready for a Gemini API key.
