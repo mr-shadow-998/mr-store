@@ -5,7 +5,6 @@ const allowedOrigins = new Set([
   "http://localhost:5500",
   "http://127.0.0.1:5500"
 ]);
-const hits = new Map<string, { count: number; resetAt: number }>();
 const cors = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://mr-shadow-998.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -15,23 +14,28 @@ const cors = (origin: string | null) => ({
 const json = (body: unknown, status: number, origin: string | null) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 
+async function hashIp(ip: string, pepper: string): Promise<string> {
+  const bytes = new TextEncoder().encode(ip + ":" + pepper);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function allowRequest(url: string, serviceRole: string, ipHash: string, bucket: string, seconds: number, limit: number): Promise<boolean> {
+  const response = await fetch(url + "/rest/v1/rpc/consume_ai_rate_limit", {
+    method: "POST",
+    headers: { apikey: serviceRole, Authorization: "Bearer " + serviceRole, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_bucket: bucket, p_ip_hash: ipHash, p_window_seconds: seconds, p_limit: limit })
+  });
+  if (!response.ok) throw new Error("Rate limit service unavailable");
+  return await response.json() === true;
+}
+
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
   if (!origin || !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
-
-  const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
-  const now = Date.now();
-  const entry = hits.get(ip);
-  if (entry && entry.resetAt > now && entry.count >= 12) {
-    return json({ error: "Too many requests. Please try again in a minute." }, 429, origin);
-  }
-  if (!entry || entry.resetAt <= now) hits.set(ip, { count: 1, resetAt: now + 60_000 });
-  else entry.count++;
-
-  const apiKey = Deno.env.get("GEMINI_API_KEY");
-  if (!apiKey) return json({ error: "AI is not activated yet. Free quick-help remains available." }, 503, origin);
+  const length = Number(req.headers.get("content-length") || 0);
+  if (length > 8_000) return json({ error: "Request too large." }, 413, origin);
 
   let body: { message?: string; history?: Array<{ role: string; text: string }> };
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
@@ -39,9 +43,24 @@ Deno.serve(async (req: Request) => {
   if (!message) return json({ error: "Please enter a message." }, 400, origin);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceRole) return json({ error: "Secure rate limiter is not configured." }, 503, origin);
+  const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown").split(",")[0].trim();
+  try {
+    const ipHash = await hashIp(ip, serviceRole);
+    const minuteAllowed = await allowRequest(supabaseUrl, serviceRole, ipHash, "minute", 60, 12);
+    const dayAllowed = await allowRequest(supabaseUrl, serviceRole, ipHash, "day", 86400, 100);
+    if (!minuteAllowed || !dayAllowed) return json({ error: "You have reached the free chat limit. Please contact us on WhatsApp." }, 429, origin);
+  } catch {
+    return json({ error: "Secure rate limiter is temporarily unavailable." }, 503, origin);
+  }
+
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) return json({ error: "AI is not activated yet. Free quick-help remains available." }, 503, origin);
+
   let catalogue = "No live catalogue data available.";
-  if (supabaseUrl && anonKey) {
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (anonKey) {
     try {
       const response = await fetch(
         `${supabaseUrl}/rest/v1/products?select=name,category,price,description,active,approval_status&active=eq.true&approval_status=eq.approved&limit=40`,
