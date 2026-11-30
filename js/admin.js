@@ -23,13 +23,22 @@ function parseSupplierCsv(text){
  const norm=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
  const headers=rows[0].map(norm);
  const find=aliases=>headers.findIndex(h=>aliases.includes(h));
- const ix={name:find(['product_name','name','title','product','product_title','item_name']),cost:find(['supplier_cost','cost','wholesale_price','wholesale','purchase_price','reseller_price','original_price','price']),category:find(['category','product_category','type']),sku:find(['sku','product_code','code','item_code','product_id']),description:find(['description','details','product_description']),image:find(['image_url','image','image_link','photo','photo_url','product_image']),stock:find(['stock_status','stock','availability','available','inventory'])};
- if(ix.name<0||ix.cost<0)throw new Error('CSV mein Product Name aur Supplier Cost/Price ke columns nahi mile. Header row check karein.');
+ const ix={name:find(['product_name','name','title','product','product_title','item_name']),cost:find(['supplier_cost','cost','wholesale_price','wholesale','purchase_price','reseller_price','original_price','price','variant_price','regular_price','your_price','export_price']),category:find(['category','product_category','type','categories']),sku:find(['sku','product_code','code','item_code','product_id','variant_sku']),description:find(['description','details','product_description','body_html','short_description']),image:find(['image_url','image','image_link','photo','photo_url','product_image','image_src','images']),stock:find(['stock_status','stock','availability','available','inventory','in_stock']),handle:find(['handle','slug']),option1:find(['option1_value','option_1_value','attribute_1_value']),option2:find(['option2_value','option_2_value','attribute_2_value'])};
+ if(ix.name<0||ix.cost<0)throw new Error('CSV mein Product Name/Title aur Supplier Cost/Variant Price/Regular Price columns nahi mile. Header row check karein.');
  const get=(r,i)=>i<0?'':String(r[i]??'').trim();
- const out=[];
- for(const r of rows.slice(1)){const name=get(r,ix.name),raw=get(r,ix.cost),cost=Number(raw.replace(/[^0-9.-]/g,''));if(!name||!Number.isFinite(cost)||cost<=0)continue;
- const stock=get(r,ix.stock).toLowerCase();const stock_status=/out|unavailable|not available|sold out|^0$/.test(stock)?'out_of_stock':/in stock|available|^yes$|^1$/.test(stock)?'in_stock':'unknown';
- out.push({supplier_name:'Markaz',supplier_sku:get(r,ix.sku)||null,product_name:name,category:get(r,ix.category)||'Accessories',supplier_cost:cost,description:get(r,ix.description),image_url:get(r,ix.image)||null,stock_status,approval_status:'pending'});
+ const seen=new Set(),out=[];
+ for(const r of rows.slice(1)){
+  const baseName=get(r,ix.name),raw=get(r,ix.cost),cost=Number(raw.replace(/[^0-9.-]/g,''));
+  if(!baseName||!Number.isFinite(cost)||cost<=0)continue;
+  const variant=[get(r,ix.option1),get(r,ix.option2)].filter(Boolean).join(' / ');
+  const handle=get(r,ix.handle);
+  const sku=get(r,ix.sku);
+  const key=(handle||sku||baseName)+'|'+variant;
+  if(seen.has(key))continue;seen.add(key);
+  const stock=get(r,ix.stock).toLowerCase();
+  const stock_status=/out|unavailable|not available|sold out|^0$|outofstock/.test(stock)?'out_of_stock':/in stock|available|^yes$|^1$|instock/.test(stock)?'in_stock':'unknown';
+  const imageRaw=get(r,ix.image),image_url=imageRaw?imageRaw.split(/\s*,\s*/)[0]:null;
+  out.push({supplier_name:'Markaz',supplier_sku:sku||null,product_name:variant?baseName+' - '+variant:baseName,category:get(r,ix.category)||'Accessories',supplier_cost:cost,description:get(r,ix.description),image_url,stock_status,approval_status:'pending'});
  }
  return out;
 }
