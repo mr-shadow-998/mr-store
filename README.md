@@ -18,7 +18,7 @@ https://mr-shadow-998.github.io/mr-store/
 ## Current features
 - Product catalogue, search, category filter, sort, ratings, cart and WhatsApp order handoff.
 - Admin login, product add/edit/delete, store settings and password update.
-- Supplier import approval queue: pending items do not appear on the public storefront. Admin can approve and publish or reject.
+- Supplier import approval queue: pending items do not appear on the public storefront. Admin can approve and publish or reject; out-of-stock items are blocked from publication.
 - Generic CSV importer: imported supplier rows remain pending until owner approval. This is not a live Markaz API connector.
 - Free scripted FAQ fallback for customer support.
 - Global click acknowledgement, progress indicator and form feedback.
