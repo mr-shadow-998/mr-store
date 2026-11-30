@@ -43,3 +43,14 @@ img{max-width:100%}
 .pagehero{background:radial-gradient(ellipse at 82% 20%,rgba(213,173,104,.13),transparent 35%),linear-gradient(110deg,#0b0f0c,#151d16)}
 @media(max-width:900px){.hero{background-position:center,70% center;background-size:cover,82% auto}.hero:before{background:linear-gradient(90deg,#090d0a 0%,rgba(9,13,10,.88) 45%,rgba(9,13,10,.48) 100%) }}
 @media(max-width:620px){.hero{background-position:center,68% 80%;background-size:cover,100% auto}.hero:before{background:linear-gradient(90deg,#090d0a 0%,rgba(9,13,10,.84) 58%,rgba(9,13,10,.55) 100%)}.hero h1{font-size:clamp(44px,12vw,56px)}}
+
+.category-intro{max-width:320px;color:#aeb7ac;font-size:12px;line-height:1.9}
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.category-card{min-height:230px;padding:25px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;position:relative;overflow:hidden;border:1px solid rgba(213,173,104,.22);background:radial-gradient(ellipse at 90% 10%,rgba(213,173,104,.2),transparent 42%),linear-gradient(145deg,#1b271d,#0c120d 78%);transition:transform .25s,border-color .25s,box-shadow .25s}
+.category-card:before{content:"";position:absolute;inset:12px;border:1px solid rgba(213,173,104,.1);pointer-events:none}
+.category-card:hover{transform:translateY(-5px);border-color:rgba(213,173,104,.7);box-shadow:0 20px 55px #0006}
+.category-card span{color:var(--gold);font-size:9px;font-weight:800;letter-spacing:2.2px}
+.category-card h3{font:500 clamp(23px,2.5vw,31px) Georgia,'Times New Roman',serif;margin:12px 0 7px;color:#f6f0e5}
+.category-card p{font-size:11px;color:#aab2a7;max-width:250px;margin:0 0 18px}
+.category-card b{font-size:9px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold2)}
+@media(max-width:760px){.category-grid{grid-template-columns:1fr}.category-card{min-height:175px}.category-showcase .heading{align-items:flex-start}.category-intro{margin:0}}
