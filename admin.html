@@ -1,1 +1,67 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MR Store Admin</title><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="css/style.css"></head><body><header><a class="logo" href="index.html">MR <small>ADMIN</small></a><a href="index.html">View store ↗</a></header><main class="admin"><section id="login" class="panel"><small>PRIVATE AREA</small><h1>Admin <em>login.</em></h1><label>Phone<input id="phone" placeholder="+923XXXXXXXXX"></label><label>Password<input id="pass" type="password"></label><button class="btn" id="loginBtn">Login securely</button><p id="loginMsg"></p></section><section id="dash" hidden><h1>Admin <em>dashboard.</em></h1><div class="tabs"><button data-tab="productsTab">Products</button><button data-tab="settingsTab">Store settings</button><button data-tab="accountTab">Account</button><button id="logout">Logout</button></div><section id="productsTab" class="panel"><h2>Add / Edit product</h2><form id="productForm"><input type="hidden" id="pid"><label>Name<input id="pname" required></label><label>Category<input id="pcat" required></label><label>Price (PKR)<input id="price" type="number" min="0" required></label><label>Rating (1–5)<input id="rating" type="number" min="1" max="5" step=".1" value="5"></label><label>Review count<input id="reviews" type="number" min="0" value="0"></label><label>Description<textarea id="desc"></textarea></label><label>Photo<input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><div id="preview"></div><label>Visibility<select id="active"><option value="true">Available</option><option value="false">Hidden</option></select></label><button class="btn">Save product</button><button type="button" id="clear">Clear</button><p id="productMsg"></p></form><h2>Your products</h2><div id="adminProducts"></div></section><section id="settingsTab" class="panel" hidden><h2>Store settings</h2><form id="settingsForm"><label>WhatsApp number<input id="whatsapp" required></label><label>Store name<input id="storeName" required></label><button class="btn">Save settings</button></form><p id="settingsMsg"></p></section><section id="accountTab" class="panel" hidden><h2>Change password</h2><form id="passwordForm"><label>New password<input id="newPass" type="password" minlength="12" required></label><label>Confirm password<input id="confirmPass" type="password" minlength="12" required></label><button class="btn">Update password</button></form><p id="passMsg"></p></section></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/admin.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MR Store Admin</title><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><a class="logo" href="index.html">MR <small>ADMIN</small></a><a href="index.html">View store ↗</a></header>
+<main class="admin">
+<section id="login" class="panel admin-login">
+<small>PRIVATE AREA</small><h1>Admin <em>login.</em></h1>
+<label>Email<input id="email" type="email" autocomplete="username" placeholder="Admin email" required></label>
+<label>Password<input id="pass" type="password" autocomplete="current-password" placeholder="Password" required></label>
+<button class="btn" id="loginBtn">Login securely</button><p id="loginMsg" role="status"></p>
+</section>
+<section id="dash" hidden>
+<h1>Admin <em>dashboard.</em></h1>
+<div class="tabs">
+<button data-tab="productsTab">Products</button>
+<button data-tab="approvalsTab">Supplier approvals <span id="pendingCount" class="count-pill">0</span></button>
+<button data-tab="settingsTab">Store settings</button>
+<button data-tab="accountTab">Account</button>
+<button id="logout">Logout</button>
+</div>
+<section id="productsTab" class="panel">
+<h2>Add / Edit product</h2>
+<form id="productForm">
+<input type="hidden" id="pid">
+<label>Name<input id="pname" required></label><label>Category<input id="pcat" required></label>
+<label>Price (PKR)<input id="price" type="number" min="0" step=".01" required></label>
+<label>Rating (1–5)<input id="rating" type="number" min="1" max="5" step=".1" value="5"></label>
+<label>Review count<input id="reviews" type="number" min="0" value="0"></label>
+<label>Description<textarea id="desc"></textarea></label>
+<label>Photo<input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><div id="preview"></div>
+<label>Visibility<select id="active"><option value="true">Available</option><option value="false">Hidden</option></select></label>
+<button class="btn">Save product</button><button type="button" id="clear">Clear</button><p id="productMsg" role="status"></p>
+</form><h2>Your products</h2><div id="adminProducts"></div>
+</section>
+<section id="approvalsTab" class="panel" hidden>
+<h2>Supplier product approvals</h2>
+<p class="admin-note">Yahan supplier/Markaz se aaye items pehle pending rahenge. Aap approve karenge tabhi product website par publish hoga. Suggested price = supplier cost + 40%.</p>
+<div id="queueSummary" class="queue-summary">Loading pending items…</div>
+<div id="approvalList" class="approval-list"></div>
+<hr>
+<h2>Add supplier item for approval</h2>
+<p class="admin-note">Jab tak Markaz ka official API connect nahi hota, supplier item ki details yahan manually add karein. Yeh item foran publish nahi hoga.</p>
+<form id="queueForm" class="queue-form">
+<label>Supplier name<input id="qSupplier" value="Markaz" required></label>
+<label>Supplier SKU / Product code<input id="qSku"></label>
+<label>Product name<input id="qName" required></label>
+<label>Category<input id="qCategory" value="Accessories" required></label>
+<label>Supplier cost (PKR)<input id="qCost" type="number" min="0.01" step=".01" required></label>
+<p class="price-preview">40% markup ke baad suggested price: <strong id="suggestedPrice">Rs. 0</strong></p>
+<label>Product description<textarea id="qDescription"></textarea></label>
+<label>Image URL (optional)<input id="qImage" type="url" placeholder="https://..."></label>
+<label>Stock status<select id="qStock"><option value="unknown">Not confirmed</option><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option></select></label>
+<button class="btn">Add to approval queue</button><p id="queueMsg" role="status"></p>
+</form>
+</section>
+<section id="settingsTab" class="panel" hidden><h2>Store settings</h2>
+<form id="settingsForm"><label>WhatsApp number<input id="whatsapp" required></label><label>Store name<input id="storeName" required></label><button class="btn">Save settings</button></form><p id="settingsMsg"></p></section>
+<section id="accountTab" class="panel" hidden><h2>Change password</h2>
+<form id="passwordForm"><label>New password<input id="newPass" type="password" minlength="12" required></label><label>Confirm password<input id="confirmPass" type="password" minlength="12" required></label><button class="btn">Update password</button></form><p id="passMsg"></p></section>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/admin.js"></script>
+</body></html>
