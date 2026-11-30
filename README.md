@@ -56,9 +56,9 @@ Google's Gemini API lists a free tier for selected models, with changing quotas 
 ## Security
 - Browser config contains only the Supabase public URL and publishable key.
 - Never add Supabase service-role, Gemini, OpenAI or Markaz secrets to this repository.
-- The rate-limit table has RLS enabled and no public policies; only the server-side Edge Function uses its service-role access.
+- The rate-limit table has RLS enabled with a service_role-only policy; anon and authenticated users have no access.
 - Admin users authenticate with Supabase Auth and must exist in `public.admin_users`.
-- Supabase still reports the warning that leaked-password protection is disabled; enable it in Authentication settings.
+- The only remaining Supabase security warning is leaked-password protection disabled; enable it in Authentication → Settings → Password Security.
 
 ## Deployment
 GitHub Pages is configured for the repository's `main` branch. Commits to `main` publish automatically after GitHub Pages finishes its build.
