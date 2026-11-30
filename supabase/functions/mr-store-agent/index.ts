@@ -13,7 +13,7 @@ const cors = (origin: string | null) => ({
   "Vary": "Origin"
 });
 const json = (body: unknown, status: number, origin: string | null) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 async function hashIp(ip: string, pepper: string): Promise<string> {
   const bytes = new TextEncoder().encode(ip + ":" + pepper);
@@ -41,10 +41,10 @@ Deno.serve(async (req: Request) => {
 
   let body: { message?: string; history?: Array<{ role: string; text: string }> };
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
-  const message = String(body.message || "").trim().slice(0, 1200);
+  const message = String(body.message || "").trim();
   if (!message || message.length > 1200) return json({ error: "Please enter a message of 1–1200 characters." }, 400, origin);
 
-  const privateCase = /(order|tracking|track|parcel|delivery address|address|phone number|mobile number|refund|return|exchange|payment|bank|account|otp|password|cnic|card number|personal details|[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}|(?:\\+?92|0)?3\\d{9}|\\b\\d{10,13}\\b|\\b\\d{5}-\\d{7}-\\d\\b)/i;
+  const privateCase = /(order|tracking|track|parcel|delivery address|address|phone number|mobile number|refund|return|exchange|payment|bank|account|otp|password|cnic|card number|personal details|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\+?92|0)?3\d{9}|\b\d{10,13}\b|\b\d{5}-\d{7}-\d\b)/i;
   if (privateCase.test(message)) return json({ answer: "Is mamlay mein aapki privacy aur order details ki wajah se human support behtar rahegi. Meherbani karke WhatsApp par rabta karein: +92 315 6282150. Email: lurob1000@gmail.com.", handoff: true }, 200, origin);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -80,14 +80,15 @@ Deno.serve(async (req: Request) => {
     : [];
   const system = `You are MR Store's customer support assistant. Answer politely in the language the customer uses (Roman Urdu or English). Use only the product catalogue below for exact names/prices/stock. Never invent product availability, delivery dates, warranty, refunds, payment methods or order status. Store WhatsApp is +92 315 6282150; support email is lurob1000@gmail.com. For order-specific, payment, return, refund, delivery address, account, or personal-data matters, direct customers to human support. Never ask them to share private details in this chat. Never request passwords, OTPs, CNIC, or bank/card details. Product publishing is owner-approved. Markaz supplier API integration is not active. If uncertain, clearly say a human must confirm. Keep answers concise. Catalogue: ${catalogue}`;
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [...history, { role: "user", parts: [{ text: message }] }],
         generationConfig: { temperature: 0.25, maxOutputTokens: 450 }
-      })
+      }),
+      signal: AbortSignal.timeout(15_000)
     });
     const data = await response.json();
     if (!response.ok) return json({ error: "AI service temporarily unavailable." }, 502, origin);
