@@ -163,7 +163,7 @@ while ($true) {
     $hash = Get-Hash $queueText
     if ($queueText.Trim() -and $hash -ne $state.lastHash -and $hash -ne $state.failedHash) {
       Add-Log "New queue request detected."
-      $sensitive = '(?i)(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|sb_secret_[A-Za-z0-9_-]+|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|xox[baprs]-[A-Za-z0-9-]+|AKIA[0-9A-Z]{16}|-----BEGIN PRIVATE KEY-----|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b(?:\+?92|0)?3\d{9}\b|\b\d{5}-\d{7}-\d\b|password\s*[:=]|passcode\s*[:=]|OTP\s*[:=]|CNIC\s*[:=]|bank account\s*[:=]|card number\s*[:=])'
+      $sensitive = '(?i)(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|sb_secret_[A-Za-z0-9_-]+|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|xox[baprs]-[A-Za-z0-9-]+|AKIA[0-9A-Z]{16}|-----BEGIN PRIVATE KEY-----|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b(?:\+?92|0)?3\d{9}\b|\b\d{5}-\d{7}-\d\b|password\s*[:=]|passcode\s*[:=]|OTP\s*[:=]|CNIC\s*[:=]|bank account\s*[:=]|card number\s*[:=]|IBAN\s*[:=]|account\s*(?:number|no)\s*[:=]|order\s*(?:id|number|no)\s*[:#=]\s*[A-Z0-9-]+|tracking\s*(?:id|number|no)\s*[:#=]\s*[A-Z0-9-]+|delivery\s*address\s*[:=]|customer\s*(?:name|phone|email)\s*[:=])'
       if ($queueText -match $sensitive) {
         Add-Help "que.txt mein email, phone, account detail ya secret jaisi sensitive information mili. Privacy ke liye request Gemini ko nahi bheji. Sensitive detail hata kar dobara likhein."
         $state.failedHash = $hash
