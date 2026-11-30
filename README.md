@@ -23,51 +23,54 @@ https://mr-shadow-998.github.io/mr-store/
 - Free scripted FAQ fallback for customer support.
 - Global click acknowledgement, progress indicator and form feedback.
 - Custom premium category showcase and local SVG hero art.
-- The connected catalogue currently contains 0 products. No fake/demo inventory was inserted; the storefront displays a branded WhatsApp enquiry state until real products are imported.
+- Connected catalogue currently has 0 products. No fake/demo inventory is inserted; the storefront displays a branded WhatsApp enquiry state until real products are imported.
 
 ## Supabase customer-support agent
-- Edge Function: `mr-store-agent`
-- Live endpoint: `https://mloaepvdcnnmsmaewasc.supabase.co/functions/v1/mr-store-agent`
-- Deployed version: 9
-- Source: `supabase/functions/mr-store-agent/index.ts`
-- Uses Gemini 3.5 Flash only when the server-side secret `GEMINI_API_KEY` is configured.
-- Uses the private `ai_rate_limits` table and `consume_ai_rate_limit` RPC for per-IP limits (12 requests/minute and 100/day).
+- Edge Function: mr-store-agent
+- Live endpoint: https://mloaepvdcnnmsmaewasc.supabase.co/functions/v1/mr-store-agent
+- Deployed version 10 uses the Gemini 3.8 Flash model endpoint.
+- Uses Gemini only when server-side secret GEMINI_API_KEY is configured.
+- Uses private ai_rate_limits table and consume_ai_rate_limit RPC for per-IP limits (12 requests/minute and 100/day).
 - Order, payment, delivery, return/refund and personal-data questions are handed to human support instead of being sent to the model.
-- The Gemini key has NOT been configured yet. Until it is added, the widget uses the free scripted FAQ fallback and makes no model requests.
+- Gemini key is not configured until the owner creates it in Google AI Studio and adds it to Supabase Edge Function Secrets. Until then the widget uses free scripted FAQ fallback and makes no model requests.
 
-### Activate Gemini (when ready)
+### Free Gemini activation
 1. Open Google AI Studio: https://aistudio.google.com/app/apikey
-2. Create a Gemini API key under the user's own Google account.
-3. In Supabase Dashboard, open Edge Functions → Secrets.
-4. Add the secret name `GEMINI_API_KEY` and paste the key value.
-5. Never place this key in GitHub, browser JavaScript, HTML, public files or chat.
+2. Create a Gemini API key under the owner's own Google account. Pakistan is listed among supported AI Studio regions, but each Google project must still be eligible for the free tier.
+3. Do not enable paid billing. If Google says the project is not eligible for free-tier access, stop; do not add a payment method.
+4. In Supabase Dashboard, open Edge Functions → Secrets.
+5. Add secret name GEMINI_API_KEY and paste the key value.
+6. Never place this key in GitHub, browser JavaScript, HTML, public files, or chat.
 
-Google's Gemini API lists a free tier for selected models, with changing quotas and terms. Google states free-tier content may be used to improve its products. Do not send customer personal/order data to the model. See https://ai.google.dev/gemini-api/docs/pricing.
+Google lists free input/output tokens for selected Gemini models and changing quotas. Google also states free-tier content may be used to improve its products. Do not send customer personal/order details to the model. See https://ai.google.dev/gemini-api/docs/pricing.
 
 ## Markaz supplier integration
-- Official Markaz export workflows are available:
-  - https://www.markaz.app/export-to-store
-  - https://www.markaz.app/export-product-data
-- Public reseller API documentation and account access have not been verified.
-- An email asking Markaz for official API/partner documentation was SENT to hello@markaz.app from the connected Gmail account on 2026-11-30.
-- Until Markaz confirms an approved integration, supplier products must be imported manually through CSV and reviewed in the approval queue.
-- Markaz order placement, live stock checks and shipment tracking remain manual.
+- Official Markaz Export to My Store workflow: https://www.markaz.app/export-to-store
+- Official guide: https://www.markaz.app/blog-post/sell-markaz-products-on-shopify-woocommerce
+- Public reseller API documentation and account access are not verified. No unofficial/private endpoint is used.
+- Two API/partner access request emails were sent to hello@markaz.app from the connected Gmail account on 2026-11-30; no reply was found at the latest check.
+- Markaz export allows up to 50 products per export and 100 new products per day. Product variants, images, descriptions and SKUs are included.
+- Markaz states each customer order still needs to be placed manually through the reseller account; live stock/order API automation is not documented.
+- For MR Store, export products at 0% extra profit/margin. Import the CSV in Admin → Supplier approvals → Bulk import Markaz CSV. All imported products remain pending until the owner approves them.
+- Markaz export pricing can include product price, delivery fee, COD fee and profit. Review the export price breakdown before using the 40% markup so delivery/COD is not accidentally marked up twice.
+- Do not assume imported stock is live. Confirm availability before accepting orders.
+
+## Desktop queue helper
+- Source scripts: tools/setup-queue-agent.ps1 and tools/queue-agent.ps1.
+- A Windows scheduled task checks Desktop que.txt every 60 seconds while the PC is powered on and the Windows user is logged in.
+- It uses a Gemini free-tier key stored locally with Windows DPAPI CurrentUser encryption; it never writes the key to text files or GitHub.
+- It appends Roman Urdu results to ans.txt, records blockers in help.txt, and archives completed queue tasks under Desktop\MR-Store-Agent.
+- Local tool permissions are restricted to the MR Store workspace, approved public HTTPS pages, JavaScript syntax checks and the public store health check. It cannot access Gmail, Chrome cookies, passwords, OTPs, banking data, make purchases, send emails, publish GitHub changes, or mutate Supabase.
+- It can open an approved site in Chrome/default browser but cannot control authenticated Chrome tabs or click account pages.
+- The PC must remain on and the user logged in. Stop it by creating Desktop\MR-Store-Agent\STOP_AGENT.
+- The local agent cannot wake ChatGPT or send a new ChatGPT message. To continue work in ChatGPT, the user must return to this conversation and ask it to read the queue files.
 
 ## Security
-- Browser config contains only the Supabase public URL and publishable key.
-- Never add Supabase service-role, Gemini, OpenAI or Markaz secrets to this repository.
+- Browser config contains only the Supabase project URL and public publishable key.
+- Never add Supabase service-role, Gemini, OpenAI or Markaz secrets to this public repository.
 - The rate-limit table has RLS enabled with a service_role-only policy; anon and authenticated users have no access.
-- Admin users authenticate with Supabase Auth and must exist in `public.admin_users`.
-- The only remaining Supabase security warning is leaked-password protection disabled; enable it in Authentication → Settings → Password Security.
+- Admin users authenticate with Supabase Auth and must exist in public.admin_users.
+- The remaining Supabase security warning is leaked-password protection disabled; enable it in Authentication → Settings → Password Security.
 
 ## Deployment
-GitHub Pages is configured for the repository's `main` branch. Commits to `main` publish automatically after GitHub Pages finishes its build.
-
-
-## Local Desktop queue helper (optional)
-- Scripts: `tools/setup-queue-agent.ps1` and `tools/queue-agent.ps1`.
-- Once a Gemini API key is created in Google AI Studio, copy it to the clipboard and run the setup script in PowerShell. The script stores the key encrypted with Windows DPAPI for the current Windows user; it does not write the key to the repository or text files.
-- A Windows logon task then checks Desktop `que.txt` every 60 seconds. It calls Gemini only when the queue content changes, appends Roman Urdu replies to `ans.txt`, and writes blockers/errors to `help.txt`.
-- The same free-tier Gemini key can be used by the website Edge Function and the local queue helper; the setup script stores the local copy encrypted with Windows DPAPI. The local agent is intentionally restricted: it can read/write text files only inside its MR-Store-Agent workspace, create folders there, open approved HTTPS sites, and check the public store. It cannot run shell commands, access Gmail, publish GitHub changes, change Supabase, make purchases, or wake/send messages to ChatGPT.
-- The PC must be powered on and the Windows user logged in. To stop it, create Desktop\MR-Store-Agent\STOP_AGENT. Existing queue content is preserved during setup and is not processed until the user edits it after setup.
-- The Gemini API free tier has changing quotas and may use submitted content to improve Google products. Do not put customer personal/order details or secrets in `que.txt`.
+GitHub Pages serves the repository's main branch. Commits to main publish automatically after GitHub Pages completes its build.
