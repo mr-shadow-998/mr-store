@@ -55,7 +55,7 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   if (anonKey) {
     try {
-      const response = await fetch(supabaseUrl + "/rest/v1/products?select=name,category,price,description,stock_status,active,approval_status&active=eq.true&approval_status=eq.approved&limit=40", {
+      const response = await fetch(supabaseUrl + "/rest/v1/products?select=name,category,price,description,stock_status,active,approval_status&active=eq.true&approval_status=eq.approved&stock_status=neq.out_of_stock&limit=40", {
         headers: { apikey: anonKey, Authorization: "Bearer " + anonKey }
       });
       if (response.ok) catalogue = JSON.stringify(await response.json());
