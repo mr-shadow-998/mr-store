@@ -28,9 +28,9 @@ https://mr-shadow-998.github.io/mr-store/
 ## Supabase customer-support agent
 - Edge Function: `mr-store-agent`
 - Live endpoint: `https://mloaepvdcnnmsmaewasc.supabase.co/functions/v1/mr-store-agent`
-- Deployed version: 5
+- Deployed version: 6
 - Source: `supabase/functions/mr-store-agent/index.ts`
-- Uses Gemini Flash only when the server-side secret `GEMINI_API_KEY` is configured.
+- Uses Gemini 3.5 Flash only when the server-side secret `GEMINI_API_KEY` is configured.
 - Uses the private `ai_rate_limits` table and `consume_ai_rate_limit` RPC for per-IP limits (12 requests/minute and 100/day).
 - Order, payment, delivery, return/refund and personal-data questions are handed to human support instead of being sent to the model.
 - The Gemini key has NOT been configured yet. Until it is added, the widget uses the free scripted FAQ fallback and makes no model requests.
