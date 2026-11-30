@@ -53,3 +53,9 @@ img{max-width:100%}
 .category-card p{font-size:11px;color:#aab2a7;max-width:250px;margin:0 0 18px}
 .category-card b{font-size:9px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold2)}
 @media(max-width:760px){.category-grid{grid-template-columns:1fr}.category-card{min-height:175px}.category-showcase .heading{align-items:flex-start}.category-intro{margin:0}}
+
+.empty-state{grid-column:1/-1;padding:34px 28px;border:1px solid var(--line);background:radial-gradient(ellipse at 90% 0%,rgba(213,173,104,.12),transparent 40%),linear-gradient(145deg,#151d16,#0c110d);text-align:left}
+.empty-state small{color:var(--gold);font-size:9px;letter-spacing:2px;font-weight:800}
+.empty-state h3{font:500 clamp(25px,3vw,36px) Georgia,'Times New Roman',serif;color:var(--cream);margin:12px 0}
+.empty-state p{max-width:560px;color:#aeb7ac;font-size:12px;line-height:1.9}
+.empty-state .btn{margin-top:8px}
