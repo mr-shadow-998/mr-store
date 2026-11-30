@@ -23,6 +23,7 @@ https://mr-shadow-998.github.io/mr-store/
 - Free scripted FAQ fallback for customer support.
 - Global click acknowledgement, progress indicator and form feedback.
 - Custom premium category showcase and local SVG hero art.
+- The connected catalogue currently contains 0 products. No fake/demo inventory was inserted; the storefront displays a branded WhatsApp enquiry state until real products are imported.
 
 ## Supabase customer-support agent
 - Edge Function: `mr-store-agent`
