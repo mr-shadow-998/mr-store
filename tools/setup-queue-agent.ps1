@@ -16,6 +16,14 @@ if ($clipboardText -match '^AIza[0-9A-Za-z_-]{20,}
 $watcherUrl = "https://raw.githubusercontent.com/mr-shadow-998/mr-store/main/tools/queue-agent.ps1"
 $Watcher = Join-Path $AgentRoot "queue-agent.ps1"
 Invoke-WebRequest -Uri $watcherUrl -OutFile $Watcher -UseBasicParsing
+$tokens = $null
+$parseErrors = $null
+[System.Management.Automation.Language.Parser]::ParseFile($Watcher, [ref]$tokens, [ref]$parseErrors) | Out-Null
+if ($parseErrors.Count -gt 0) {
+  $details = ($parseErrors | ForEach-Object { $_.Message }) -join "; "
+  Add-Content -LiteralPath $Help -Value ("[" + (Get-Date -Format s) + "] Agent script syntax error: " + $details) -Encoding UTF8
+  throw "Queue agent script syntax check fail ho gaya. help.txt check karein."
+}
 $repoDir = Join-Path $Workspace "mr-store"
 if (!(Test-Path -LiteralPath $repoDir)) {
   $zip = Join-Path $AgentRoot "mr-store-main.zip"
