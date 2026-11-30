@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+const PUBLIC_KEY = "sb_publishable_5XzfmWuKnrHF8QzaOAMYUg_wIOWXAkU";
 const allowedOrigins = new Set([
   "https://mr-shadow-998.github.io",
   "http://localhost:5500",
@@ -34,13 +35,17 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
   if (!origin || !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+  if (req.headers.get("apikey") !== PUBLIC_KEY) return json({ error: "Invalid public app key" }, 401, origin);
   const length = Number(req.headers.get("content-length") || 0);
   if (length > 8_000) return json({ error: "Request too large." }, 413, origin);
 
   let body: { message?: string; history?: Array<{ role: string; text: string }> };
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
   const message = String(body.message || "").trim().slice(0, 1200);
-  if (!message) return json({ error: "Please enter a message." }, 400, origin);
+  if (!message || message.length > 1200) return json({ error: "Please enter a message of 1–1200 characters." }, 400, origin);
+
+  const privateCase = /(order|tracking|track|parcel|delivery address|address|phone number|mobile number|refund|return|exchange|payment|bank|account|otp|password|cnic|card number|personal details)/i;
+  if (privateCase.test(message)) return json({ answer: "Is mamlay mein aapki privacy aur order details ki wajah se human support behtar rahegi. Meherbani karke WhatsApp par rabta karein: +92 315 6282150. Email: lurob1000@gmail.com.", handoff: true }, 200, origin);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -71,9 +76,9 @@ Deno.serve(async (req: Request) => {
   }
 
   const history = Array.isArray(body.history)
-    ? body.history.slice(-6).map((m) => ({ role: m.role === "model" ? "model" : "user", parts: [{ text: String(m.text || "").slice(0, 700) }] }))
+    ? body.history.slice(-6).filter((m) => m && typeof m.text === "string" && !privateCase.test(m.text)).map((m) => ({ role: m.role === "model" ? "model" : "user", parts: [{ text: String(m.text || "").slice(0, 700) }] }))
     : [];
-  const system = `You are MR Store's customer support assistant. Answer politely in the language the customer uses (Roman Urdu or English). Use only the product catalogue below for exact names/prices/stock. Never invent product availability, delivery dates, warranty, refunds, payment methods or order status. Store WhatsApp is +92 315 6282150; support email is lurob1000@gmail.com. For order-specific matters, ask the customer to share their order number directly with support, not in this chat. Product publishing is owner-approved. Markaz supplier API integration is not active. If uncertain, clearly say a human must confirm. Keep answers concise. Catalogue: ${catalogue}`;
+  const system = `You are MR Store's customer support assistant. Answer politely in the language the customer uses (Roman Urdu or English). Use only the product catalogue below for exact names/prices/stock. Never invent product availability, delivery dates, warranty, refunds, payment methods or order status. Store WhatsApp is +92 315 6282150; support email is lurob1000@gmail.com. For order-specific, payment, return, refund, delivery address, account, or personal-data matters, direct customers to human support. Never ask them to share private details in this chat. Never request passwords, OTPs, CNIC, or bank/card details. Product publishing is owner-approved. Markaz supplier API integration is not active. If uncertain, clearly say a human must confirm. Keep answers concise. Catalogue: ${catalogue}`;
   try {
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + encodeURIComponent(apiKey), {
       method: "POST",
