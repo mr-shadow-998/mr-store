@@ -28,7 +28,7 @@ https://mr-shadow-998.github.io/mr-store/
 ## Supabase customer-support agent
 - Edge Function: mr-store-agent
 - Live endpoint: https://mloaepvdcnnmsmaewasc.supabase.co/functions/v1/mr-store-agent
-- Deployed version 10 uses the Gemini 3.8 Flash model endpoint.
+- Deployed version 11 uses the Gemini 3.8 Flash model endpoint.
 - Uses Gemini only when server-side secret GEMINI_API_KEY is configured.
 - Uses private ai_rate_limits table and consume_ai_rate_limit RPC for per-IP limits (12 requests/minute and 100/day).
 - Order, payment, delivery, return/refund and personal-data questions are handed to human support instead of being sent to the model.
@@ -58,8 +58,8 @@ Google lists free input/output tokens for selected Gemini models and changing qu
 
 ## Desktop queue helper
 - Source scripts: tools/setup-queue-agent.ps1 and tools/queue-agent.ps1.
-- A Windows scheduled task checks Desktop que.txt every 60 seconds while the PC is powered on and the Windows user is logged in.
-- It uses a Gemini free-tier key stored locally with Windows DPAPI CurrentUser encryption; it never writes the key to text files or GitHub.
+- After the one-time setup script is run, a Windows scheduled task checks Desktop que.txt every 60 seconds while the PC is powered on and the Windows user is logged in. The task is not yet installed on the owner's desktop.
+- It uses a Gemini free-tier key stored locally with Windows DPAPI CurrentUser encryption; it never writes the key to text files or GitHub. The key has not yet been created or installed.
 - It appends Roman Urdu results to ans.txt, records blockers in help.txt, and archives completed queue tasks under Desktop\MR-Store-Agent.
 - Local tool permissions are restricted to the MR Store workspace, approved public HTTPS pages, JavaScript syntax checks and the public store health check. It cannot access Gmail, Chrome cookies, passwords, OTPs, banking data, make purchases, send emails, publish GitHub changes, or mutate Supabase.
 - It can open an approved site in Chrome/default browser but cannot control authenticated Chrome tabs or click account pages.
@@ -71,7 +71,8 @@ Google lists free input/output tokens for selected Gemini models and changing qu
 - Never add Supabase service-role, Gemini, OpenAI or Markaz secrets to this public repository.
 - The rate-limit table has RLS enabled with a service_role-only policy; anon and authenticated users have no access.
 - Admin users authenticate with Supabase Auth and must exist in public.admin_users.
-- The remaining Supabase security warning is leaked-password protection disabled; enable it in Authentication → Settings → Password Security.
+- Supabase security warning: leaked-password protection is disabled; enable it in Authentication → Settings → Password Security.
+- Applied database hardening: public catalogue RLS only exposes active, approved, in-stock products; out-of-stock supplier items cannot be approved/published. Migration source: supabase/upgrade_v1_3_public_catalogue.sql and supabase/upgrade_v1_4_stock_guard.sql.
 
 ## Deployment
 GitHub Pages serves the repository's main branch. Commits to main publish automatically after GitHub Pages completes its build.
