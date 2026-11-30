@@ -1,1 +1,76 @@
-import \"jsr:@supabase/functions-js/edge-runtime.d.ts\";\n\nconst allowedOrigins = new Set([\n  \"https://mr-shadow-998.github.io\",\n  \"http://localhost:5500\",\n  \"http://127.0.0.1:5500\"\n]);\nconst hits = new Map<string, { count: number; resetAt: number }>();\nconst cors = (origin: string | null) => ({\n  \"Access-Control-Allow-Origin\": origin && allowedOrigins.has(origin) ? origin : \"https://mr-shadow-998.github.io\",\n  \"Access-Control-Allow-Headers\": \"authorization, x-client-info, apikey, content-type\",\n  \"Access-Control-Allow-Methods\": \"POST, OPTIONS\",\n  \"Vary\": \"Origin\"\n});\nconst json = (body: unknown, status: number, origin: string | null) =>\n  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), \"Content-Type\": \"application/json\" } });\n\nDeno.serve(async (req: Request) => {\n  const origin = req.headers.get(\"origin\");\n  if (req.method === \"OPTIONS\") return new Response(\"ok\", { headers: cors(origin) });\n  if (req.method !== \"POST\") return json({ error: \"Method not allowed\" }, 405, origin);\n  if (!origin || !allowedOrigins.has(origin)) return json({ error: \"Origin not allowed\" }, 403, origin);\n\n  const ip = (req.headers.get(\"x-forwarded-for\") || \"unknown\").split(\",\")[0].trim();\n  const now = Date.now();\n  const entry = hits.get(ip);\n  if (entry && entry.resetAt > now && entry.count >= 12) {\n    return json({ error: \"Too many requests. Please try again in a minute.\" }, 429, origin);\n  }\n  if (!entry || entry.resetAt <= now) hits.set(ip, { count: 1, resetAt: now + 60_000 });\n  else entry.count++;\n\n  const apiKey = Deno.env.get(\"GEMINI_API_KEY\");\n  if (!apiKey) return json({ error: \"AI is not activated yet. Free quick-help remains available.\" }, 503, origin);\n\n  let body: { message?: string; history?: Array<{ role: string; text: string }> };\n  try { body = await req.json(); } catch { return json({ error: \"Invalid JSON\" }, 400, origin); }\n  const message = String(body.message || \"\").trim().slice(0, 1200);\n  if (!message) return json({ error: \"Please enter a message.\" }, 400, origin);\n\n  const supabaseUrl = Deno.env.get(\"SUPABASE_URL\");\n  const anonKey = Deno.env.get(\"SUPABASE_ANON_KEY\");\n  let catalogue = \"No live catalogue data available.\";\n  if (supabaseUrl && anonKey) {\n    try {\n      const response = await fetch(\n        `${supabaseUrl}/rest/v1/products?select=name,category,price,description,active,approval_status&active=eq.true&approval_status=eq.approved&limit=40`,\n        { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }\n      );\n      if (response.ok) catalogue = JSON.stringify(await response.json());\n    } catch { /* continue with store policy context only */ }\n  }\n\n  const history = Array.isArray(body.history)\n    ? body.history.slice(-6).map((m) => ({ role: m.role === \"model\" ? \"model\" : \"user\", parts: [{ text: String(m.text || \"\").slice(0, 700) }] }))\n    : [];\n  const system = `You are MR Store's customer support assistant. Answer politely in the language the customer uses (Roman Urdu or English). Use only the product catalogue below for exact names/prices/stock. Never invent product availability, delivery dates, warranty, refunds, payment methods or order status. Store WhatsApp is +92 315 6282150; support email is lurob1000@gmail.com. For order-specific matters, ask the customer to share their order number directly with support, not in this chat. Product publishing is owner-approved. Markaz supplier API integration is not active. If uncertain, clearly say a human must confirm. Keep answers concise. Catalogue: ${catalogue}`;\n  try {\n    const response = await fetch(\"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=\" + encodeURIComponent(apiKey), {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify({\n        systemInstruction: { parts: [{ text: system }] },\n        contents: [...history, { role: \"user\", parts: [{ text: message }] }],\n        generationConfig: { temperature: 0.25, maxOutputTokens: 450 }\n      })\n    });\n    const data = await response.json();\n    if (!response.ok) return json({ error: \"AI service temporarily unavailable.\" }, 502, origin);\n    const answer = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || \"\").join(\"\").trim();\n    if (!answer) return json({ error: \"No answer returned.\" }, 502, origin);\n    return json({ answer }, 200, origin);\n  } catch {\n    return json({ error: \"AI service temporarily unavailable.\" }, 502, origin);\n  }\n});\n
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const allowedOrigins = new Set([
+  "https://mr-shadow-998.github.io",
+  "http://localhost:5500",
+  "http://127.0.0.1:5500"
+]);
+const hits = new Map<string, { count: number; resetAt: number }>();
+const cors = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://mr-shadow-998.github.io",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin"
+});
+const json = (body: unknown, status: number, origin: string | null) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+  if (!origin || !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+
+  const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const entry = hits.get(ip);
+  if (entry && entry.resetAt > now && entry.count >= 12) {
+    return json({ error: "Too many requests. Please try again in a minute." }, 429, origin);
+  }
+  if (!entry || entry.resetAt <= now) hits.set(ip, { count: 1, resetAt: now + 60_000 });
+  else entry.count++;
+
+  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey) return json({ error: "AI is not activated yet. Free quick-help remains available." }, 503, origin);
+
+  let body: { message?: string; history?: Array<{ role: string; text: string }> };
+  try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
+  const message = String(body.message || "").trim().slice(0, 1200);
+  if (!message) return json({ error: "Please enter a message." }, 400, origin);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  let catalogue = "No live catalogue data available.";
+  if (supabaseUrl && anonKey) {
+    try {
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/products?select=name,category,price,description,active,approval_status&active=eq.true&approval_status=eq.approved&limit=40`,
+        { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }
+      );
+      if (response.ok) catalogue = JSON.stringify(await response.json());
+    } catch { /* continue with store policy context only */ }
+  }
+
+  const history = Array.isArray(body.history)
+    ? body.history.slice(-6).map((m) => ({ role: m.role === "model" ? "model" : "user", parts: [{ text: String(m.text || "").slice(0, 700) }] }))
+    : [];
+  const system = `You are MR Store's customer support assistant. Answer politely in the language the customer uses (Roman Urdu or English). Use only the product catalogue below for exact names/prices/stock. Never invent product availability, delivery dates, warranty, refunds, payment methods or order status. Store WhatsApp is +92 315 6282150; support email is lurob1000@gmail.com. For order-specific matters, ask the customer to share their order number directly with support, not in this chat. Product publishing is owner-approved. Markaz supplier API integration is not active. If uncertain, clearly say a human must confirm. Keep answers concise. Catalogue: ${catalogue}`;
+  try {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [...history, { role: "user", parts: [{ text: message }] }],
+        generationConfig: { temperature: 0.25, maxOutputTokens: 450 }
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) return json({ error: "AI service temporarily unavailable." }, 502, origin);
+    const answer = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("").trim();
+    if (!answer) return json({ error: "No answer returned." }, 502, origin);
+    return json({ answer }, 200, origin);
+  } catch {
+    return json({ error: "AI service temporarily unavailable." }, 502, origin);
+  }
+});
