@@ -71,7 +71,7 @@ async function init() {
     const requests = [];
     const productIndex = needsCatalogue ? requests.push(
       db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at")
-        .eq("active", true).eq("approval_status", "approved").order("created_at", { ascending: false }).limit(80)
+        .eq("active", true).eq("approval_status", "approved").neq("stock_status", "out_of_stock").order("created_at", { ascending: false }).limit(80)
     ) - 1 : -1;
     const settingsIndex = needsSettings ? requests.push(
       db.from("store_settings").select("store_name,whatsapp").eq("id", 1).maybeSingle()
