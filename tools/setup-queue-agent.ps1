@@ -11,6 +11,10 @@ $Help = Join-Path $Desktop "help.txt"
 $TaskName = "MR Store Queue Agent"
 New-Item -ItemType Directory -Force -Path $AgentRoot, $Workspace, $KeyDir | Out-Null
 foreach ($file in @($Queue, $Answer, $Help)) { if (!(Test-Path -LiteralPath $file)) { New-Item -ItemType File -Path $file -Force | Out-Null } }
+trap {
+  try { Add-Content -LiteralPath $Help -Value ("[" + (Get-Date -Format s) + "] Setup error: " + $_.Exception.Message) -Encoding UTF8 } catch {}
+  throw
+}
 $clipboardText = (Get-Clipboard -Raw).Trim()
 if ($clipboardText -match '^AIza[0-9A-Za-z_-]{20,}
 $watcherUrl = "https://raw.githubusercontent.com/mr-shadow-998/mr-store/main/tools/queue-agent.ps1"
