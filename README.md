@@ -53,3 +53,17 @@ Markaz official Pakistan contact listed on its website: hello@markaz.app / +92 3
 
 ## Deployment
 GitHub Pages is configured for the repository's main branch. Commits to main publish automatically after GitHub Pages finishes its build.
+
+
+## Customer support AI (server-side)
+- Supabase Edge Function: `mr-store-agent` (deployed, version 4).
+- Source: `supabase/functions/mr-store-agent/index.ts`.
+- The function uses a server-side `GEMINI_API_KEY` secret and the Gemini Flash API. No AI key is stored in the browser or this repository.
+- Add `GEMINI_API_KEY` under Supabase Dashboard → Edge Functions → Secrets to activate AI answers. Until then, the website uses the free scripted FAQ fallback.
+- The function applies per-IP minute/day limits using the private `ai_rate_limits` table. Order, payment, delivery, return/refund, and personal-data questions are handed to WhatsApp support instead of being sent to the model.
+- Free Gemini API usage is quota-limited; Google states free-tier content may be used to improve Google products. Do not send customer personal or order data to the model.
+
+## Markaz supplier workflow
+- Public Markaz merchant API documentation/access has not been verified.
+- The existing dashboard supports Markaz CSV import to the approval queue; items stay pending until the owner approves them.
+- Markaz order placement and stock confirmation remain manual unless Markaz provides an official API for this account.
