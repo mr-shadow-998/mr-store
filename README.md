@@ -62,3 +62,12 @@ Google's Gemini API lists a free tier for selected models, with changing quotas 
 
 ## Deployment
 GitHub Pages is configured for the repository's `main` branch. Commits to `main` publish automatically after GitHub Pages finishes its build.
+
+
+## Local Desktop queue helper (optional)
+- Scripts: `tools/setup-queue-agent.ps1` and `tools/queue-agent.ps1`.
+- Once a Gemini API key is created in Google AI Studio, copy it to the clipboard and run the setup script in PowerShell. The script stores the key encrypted with Windows DPAPI for the current Windows user; it does not write the key to the repository or text files.
+- A Windows logon task then checks Desktop `que.txt` every 60 seconds. It calls Gemini only when the queue content changes, appends Roman Urdu replies to `ans.txt`, and writes blockers/errors to `help.txt`.
+- The local agent is intentionally restricted: it can read/write text files only inside its MR-Store-Agent workspace, create folders there, open approved HTTPS sites, and check the public store. It cannot run shell commands, access Gmail, publish GitHub changes, change Supabase, make purchases, or wake/send messages to ChatGPT.
+- The PC must be powered on and the Windows user logged in. To stop it, create Desktop\MR-Store-Agent\STOP_AGENT. Existing queue content is preserved during setup and is not processed until the user edits it after setup.
+- The Gemini API free tier has changing quotas and may use submitted content to improve Google products. Do not put customer personal/order details or secrets in `que.txt`.
