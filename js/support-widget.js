@@ -10,6 +10,7 @@
  document.body.append(launch,box);
  const log=box.querySelector('#mr-help-log'),form=box.querySelector('#mr-help-form'),input=box.querySelector('#mr-help-input'),send=form.querySelector('button'),status=box.querySelector('#mr-help-status');
  const history=[];
+ status.textContent=cfg.aiEnabled===true?'AI help active · Human support available':'Free help mode · AI key not configured';
  function add(text,who='bot'){const p=document.createElement('p');p.className=who;p.textContent=text;log.appendChild(p);log.scrollTop=log.scrollHeight;}
  function fallback(q){const s=q.toLowerCase();
   if(/hello|hi|salam|assalam|aoa/.test(s))return 'Assalam o Alaikum! MR Store mein khush aamdeed. Aap product, price, delivery ya order ke bare mein pooch sakte hain.';
@@ -22,7 +23,8 @@
   return 'Is sawal ka AI jawab abhi activate nahi hua. Neeche WhatsApp support par sawal bhej dein; team aapki madad karegi.';
  }
  async function ask(q){
-  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey)return fallback(q);
+  if(cfg.aiEnabled!==true)throw new Error('AI key not configured');
+  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey)throw new Error('AI endpoint not configured');
   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.supabaseAnonKey,'Authorization':'Bearer '+cfg.supabaseAnonKey},body:JSON.stringify({message:q,history})});
   const data=await res.json().catch(()=>({}));
   if(!res.ok||!data.answer)throw new Error(data.error||'AI is not ready');
