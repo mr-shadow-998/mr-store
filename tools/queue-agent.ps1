@@ -153,6 +153,12 @@ while ($true) {
     $hash = Get-Hash $queueText
     if ($queueText.Trim() -and $hash -ne $state.lastHash -and $hash -ne $state.failedHash) {
       Add-Content -LiteralPath (Join-Path $AgentRoot "agent.log") -Value ("[" + (Get-Date -Format s) + "] New queue request detected.") -Encoding UTF8
+      $sensitive = '(?i)(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|sb_secret_[A-Za-z0-9_-]+|[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}|\\b(?:\\+?92|0)?3\\d{9}\\b|\\b\\d{5}-\\d{7}-\\d\\b|password|passcode|OTP|CNIC|bank details|card number|delivery address|order number|tracking number)'
+      if ($queueText -match $sensitive) {
+        Add-Help "que.txt mein email, phone, account/order detail ya secret jaisi sensitive information mili. Privacy ke liye is request ko Google AI ko nahi bheja. Sensitive detail hata kar request dobara likhein."
+        $state.failedHash = $hash
+        $state | ConvertTo-Json | Set-Content -LiteralPath $StateFile -Encoding UTF8
+      } else {
       try {
         $answer = Invoke-GeminiAgent -QueueText $queueText -ApiKey $ApiKey
         $stamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
@@ -167,6 +173,7 @@ while ($true) {
         Add-Help ("Queue process nahi ho saki: " + $_.Exception.Message)
         $state.failedHash = $hash
         $state | ConvertTo-Json | Set-Content -LiteralPath $StateFile -Encoding UTF8
+      }
       }
     }
   } catch { Add-Help ("Watcher error: " + $_.Exception.Message) }
