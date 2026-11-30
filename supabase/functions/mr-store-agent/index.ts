@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
     : [];
   const system = `You are MR Store's customer support assistant. Answer politely in the language the customer uses (Roman Urdu or English). Use only the product catalogue below for exact names/prices/stock. Never invent product availability, delivery dates, warranty, refunds, payment methods or order status. Store WhatsApp is +92 315 6282150; support email is lurob1000@gmail.com. For order-specific, payment, return, refund, delivery address, account, or personal-data matters, direct customers to human support. Never ask them to share private details in this chat. Never request passwords, OTPs, CNIC, or bank/card details. Product publishing is owner-approved. Markaz supplier API integration is not active. If uncertain, clearly say a human must confirm. Keep answers concise. Catalogue: ${catalogue}`;
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
