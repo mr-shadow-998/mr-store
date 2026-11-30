@@ -13,6 +13,8 @@ create policy "admin own row" on public.admin_users
 
 revoke execute on function public.is_current_user_admin() from public, anon;
 grant execute on function public.is_current_user_admin() to authenticated;
+grant select on public.admin_users to authenticated;
+alter function public.is_current_user_admin() security invoker;
 revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
 
 create index if not exists ratings_product_id_idx on public.ratings(product_id);
