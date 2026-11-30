@@ -1,0 +1,2 @@
+[functions.mr-store-agent]
+verify_jwt = false
