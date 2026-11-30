@@ -12,7 +12,7 @@ $KeyFile = Join-Path $env:LOCALAPPDATA "MRStoreAgent\gemini.dpapi"
 $StopFile = Join-Path $AgentRoot "STOP_AGENT"
 $LogFile = Join-Path $AgentRoot "agent.log"
 $Model = "gemini-3.8-flash"
-$AllowedHosts = @("aistudio.google.com", "ai.google.dev", "supabase.com", "github.com", "markaz.app", "mr-shadow-998.github.io", "n8n.io")
+$AllowedHosts = @("aistudio.google.com", "ai.google.dev", "supabase.com", "github.com", "markaz.app", "www.markaz.app", "portal.markaz.app", "mr-shadow-998.github.io", "n8n.io")
 function Get-Hash([string]$Value) {
   $sha = [System.Security.Cryptography.SHA256]::Create()
   try { return [Convert]::ToBase64String($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($Value))) } finally { $sha.Dispose() }
@@ -66,8 +66,10 @@ function Invoke-LocalTool([string]$Name, $Args) {
     "open_approved_site" {
       $uri = [Uri]([string]$Args.url)
       if ($uri.Scheme -ne "https" -or $uri.Host -notin $AllowedHosts) { return @{ error = "Sirf approved HTTPS websites Chrome mein khul sakti hain." } }
-      Start-Process $uri.AbsoluteUri | Out-Null
-      return @{ result = "Approved website default browser mein open kar di."; url = $uri.AbsoluteUri }
+      $chrome = Get-Command chrome.exe -ErrorAction SilentlyContinue
+      if ($chrome) { Start-Process -FilePath $chrome.Source -ArgumentList $uri.AbsoluteUri | Out-Null }
+      else { Start-Process $uri.AbsoluteUri | Out-Null }
+      return @{ result = "Approved website Chrome/default browser mein open kar di."; url = $uri.AbsoluteUri }
     }
     "fetch_approved_site" {
       $uri = [Uri]([string]$Args.url)
