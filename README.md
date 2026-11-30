@@ -1,4 +1,4 @@
-# MR Store v1.2
+# MR Store v1.3
 
 Static storefront hosted on GitHub Pages with Supabase as its database.
 
@@ -8,15 +8,23 @@ Static storefront hosted on GitHub Pages with Supabase as its database.
 - Store WhatsApp: +92 315 6282150
 - Support email: lurob1000@gmail.com
 - Supplier markup target: 40%
-- Product publishing: owner approval is required before a supplier item is published.
+- Supplier publishing: approval-first; pending products are not visible in the storefront.
 - Customer help: free scripted FAQ widget (no OpenAI API or paid credits required).
+
+## Admin dashboard
+- Open `admin.html`.
+- Sign in with the Supabase Auth **email and password** for an account that is listed in `public.admin_users`.
+- Products tab: add/edit products and manage visibility.
+- Supplier approvals tab: manually add supplier/Markaz items to a pending queue, review cost and suggested selling price, then approve or reject.
+- Approving an item creates a live product at supplier cost + 40% in one database transaction.
+- Rejecting an item marks it rejected and does not publish it.
+- The current admin approval panel does not automatically import from Markaz. Markaz API access has not been verified.
 
 ## Deploy / configuration
 1. GitHub Pages serves the repository's main branch.
 2. `js/config.js` contains only the Supabase project URL and public publishable key. Never place a service-role key, OpenAI key, or Markaz secret in browser code or this public repository.
-3. The existing Supabase project has already received `supabase/upgrade_v1_1.sql`. Do not run it again unless setting up another project.
-4. Admin access uses Supabase Auth email/password. The signed-in Auth user must also exist in `public.admin_users`.
-5. Add and manage store products from the admin page after signing in.
+3. Existing Supabase upgrades `upgrade_v1_1.sql`, `upgrade_v1_2_security.sql`, and `upgrade_v1_3_admin_approval.sql` have been applied to the connected project. Do not rerun them on this project.
+4. Admin authorization is checked server-side by Supabase RLS and the `is_current_user_admin()` function. The signed-in Auth user must also exist in `public.admin_users`.
 
 ## Free customer-help mode
 - `js/support-widget.js` adds a no-API FAQ helper to the public pages.
@@ -26,9 +34,9 @@ Static storefront hosted on GitHub Pages with Supabase as its database.
 
 ## Markaz supplier workflow
 - Automatic Markaz API sync is not enabled; official API access has not been verified.
-- The database has a supplier import queue with a 40% suggested markup and pending approval status.
-- Do not publish supplier products without the owner's approval.
-- Markaz export/import and order handling may need to remain manual until verified API access is available.
+- Add supplier details manually in the Supplier approvals tab until a supported integration is available.
+- Suggested price is calculated using the agreed 40% markup.
+- Only approved products appear in the public catalogue.
 
 ## Future AI setup
 When API credits are available, implement and deploy a secured Supabase Edge Function first, then add `OPENAI_API_KEY` to Supabase Edge Function Secrets. Add rate limiting and abuse protection. Never expose that key in HTML, JavaScript, GitHub, or chat.
