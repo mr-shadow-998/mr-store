@@ -1,1 +1,138 @@
-const C=MR_CONFIG,ready=C.supabaseUrl.startsWith('https://')&&!C.supabaseAnonKey.startsWith('PASTE_')&&window.supabase,db=ready?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null;let products=[],settings={whatsapp:C.whatsapp,store_name:C.storeName},bag=JSON.parse(localStorage.getItem('mrbag')||'[]');const money=n=>`${C.currency} ${Number(n).toLocaleString('en-PK')}`,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),wa=m=>`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(m)}`;async function init(){if(db){let p=await db.from('products').select('*').eq('active',true).eq('approval_status','approved').order('created_at',{ascending:false});products=p.data||[];let s=await db.from('store_settings').select('*').eq('id',1).maybeSingle();if(s.data)settings=s.data;}render();}function emptyState(){return `<div class="empty-state"><small>THE COLLECTION IS BEING CURATED</small><h3>Something good is on its way.</h3><p>Hamari pehli product collection tayyar ho rahi hai. Aap apni pasand ka item WhatsApp par pooch sakte hain.</p><a class="btn" href="${wa('Hello MR Store! Please tell me when your product collection is available.')}" target="_blank" rel="noopener">Ask on WhatsApp ↗</a></div>`}function card(p){return `<article class="product"><div class="photo">${p.image_url?`<img src="${p.image_url}" alt="${esc(p.name)}" loading="lazy">`:'MR'}</div><small>${esc(p.category)}</small><h3>${esc(p.name)}</h3><p class="stars">★★★★★ <span>${p.rating||0} · ${p.review_count||0} reviews</span></p><b>${money(p.price)}</b><div><button data-add="${p.id}">Add to bag +</button><button data-rate="${p.id}">Rate</button></div></article>`}function render(){let f=document.querySelector('#featured');if(f)f.innerHTML=products.slice(0,4).map(card).join('')||emptyState();let list=document.querySelector('#products');if(list){let cats=[...new Set(products.map(p=>p.category))];document.querySelector('#category').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');filter();}document.querySelectorAll('#cartCount').forEach(x=>x.textContent=bag.reduce((n,x)=>n+x.qty,0));document.querySelector('#contactWA')?.setAttribute('href',wa('Hello MR Store! I would like to know about your products.'));}function filter(){let q=(document.querySelector('#search').value||'').toLowerCase(),c=document.querySelector('#category').value,s=document.querySelector('#sort').value,a=products.filter(p=>(!c||p.category===c)&&(`${p.name} ${p.category} ${p.description||''}`).toLowerCase().includes(q));if(s==='low')a.sort((x,y)=>x.price-y.price);if(s==='high')a.sort((x,y)=>y.price-x.price);if(s==='rating')a.sort((x,y)=>y.rating-x.rating);document.querySelector('#products').innerHTML=a.map(card).join('')||(products.length?'<div class="empty-state"><h3>No matching products.</h3><p>Search ya category change karke dobara try karein.</p></div>':emptyState());document.querySelector('#count').textContent=a.length+' products';}function drawBag(){localStorage.setItem('mrbag',JSON.stringify(bag));document.querySelectorAll('#cartCount').forEach(x=>x.textContent=bag.reduce((n,x)=>n+x.qty,0));let box=document.querySelector('#cartItems');if(box)box.innerHTML=bag.map(x=>`<p>${esc(x.name)} × ${x.qty} <button data-remove="${x.id}">Remove</button></p>`).join('')||'Your bag is empty';let total=bag.reduce((n,x)=>n+x.price*x.qty,0);let t=document.querySelector('#cartTotal');if(t)t.textContent=money(total);}document.addEventListener('click',async e=>{let a=e.target.closest('[data-add]');if(a){let p=products.find(x=>x.id===a.dataset.add),old=bag.find(x=>x.id===p.id);old?old.qty++:bag.push({id:p.id,name:p.name,price:Number(p.price),qty:1});drawBag();document.querySelector('#cart').classList.add('show');window.MRNotify?.('Added to bag: '+p.name);}let r=e.target.closest('[data-rate]');if(r){let v=Number(prompt('Rate this product from 1 to 5'));if(!Number.isFinite(v)||v<1||v>5){window.MRNotify?.('Rating 1 se 5 ke darmiyan dein.');}else if(!db){window.MRNotify?.('Rating service abhi available nahi.');}else{let z=await db.from('ratings').insert({product_id:r.dataset.rate,rating:v});window.MRNotify?.(z.error?'Rating submit nahi ho saki.':'Shukriya! Aapki rating submit ho gayi.');}}let d=e.target.closest('[data-remove]');if(d){bag=bag.filter(x=>x.id!==d.dataset.remove);drawBag();window.MRNotify?.('Item removed from your bag.');}});['search','category','sort'].forEach(id=>document.querySelector('#'+id)?.addEventListener(id==='search'?'input':'change',filter));document.querySelector('#cartOpen')?.addEventListener('click',()=>{document.querySelector('#cart').classList.add('show');window.MRNotify?.('Your bag is open.');});document.querySelector('#cartClose')?.addEventListener('click',()=>{document.querySelector('#cart').classList.remove('show');window.MRNotify?.('Your bag is closed.');});document.querySelector('#checkout')?.addEventListener('click',()=>{if(!bag.length){window.MRNotify?.('Your bag is empty.');return;}let total=bag.reduce((n,x)=>n+x.price*x.qty,0);window.MRNotify?.('Opening WhatsApp with your order details...');window.open(wa('Hello '+settings.store_name+'! My order:\n'+bag.map(x=>`${x.name} x ${x.qty}`).join('\n')+'\nTotal: '+money(total)),'_blank');});let ft=document.querySelector('#footer');if(ft)ft.innerHTML=`<p>MR STORE · ACCESSORIES & MORE</p><p>© ${new Date().getFullYear()} MR Store · <a href="admin.html">Admin</a></p>`;drawBag();init();
+const C = MR_CONFIG;
+const ready = C.supabaseUrl.startsWith("https://") && !C.supabaseAnonKey.startsWith("PASTE_") && !!window.supabase;
+const db = ready ? supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  global: { headers: { "X-Client-Info": "mr-store-web" } }
+}) : null;
+let products = [];
+let settings = { whatsapp: C.whatsapp, store_name: C.storeName };
+let bag = [];
+try {
+  const saved = JSON.parse(localStorage.getItem("mrbag") || "[]");
+  if (Array.isArray(saved)) bag = saved.filter(x => x && typeof x.id === "string" && Number(x.qty) > 0 && Number(x.price) >= 0)
+    .map(x => ({ id: x.id, name: String(x.name || ""), price: Number(x.price), qty: Math.max(1, Math.floor(Number(x.qty))) }));
+} catch { bag = []; }
+
+const money = n => C.currency + " " + Number(n || 0).toLocaleString("en-PK", { maximumFractionDigits: 2 });
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const wa = m => "https://wa.me/" + String(settings.whatsapp || C.whatsapp).replace(/\D/g, "") + "?text=" + encodeURIComponent(m);
+
+function emptyState() {
+  return '<div class="empty-state"><small>THE COLLECTION IS BEING CURATED</small><h3>Something good is on its way.</h3><p>Hamari pehli product collection tayyar ho rahi hai. Aap apni pasand ka item WhatsApp par pooch sakte hain.</p><a class="btn" href="' + wa("Hello MR Store! Please tell me when your product collection is available.") + '" target="_blank" rel="noopener">Ask on WhatsApp ↗</a></div>';
+}
+function card(p) {
+  const image = p.image_url
+    ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(\'photo-missing\')">'
+    : "";
+  return '<article class="product"><div class="photo">' + (image || '<span class="photo-mark">MR</span>') + '</div><small>' + esc(p.category) + '</small><h3>' + esc(p.name) + '</h3><p class="stars" aria-label="Rating ' + Number(p.rating || 0) + ' out of 5">★★★★★ <span>' + Number(p.rating || 0).toFixed(1) + ' · ' + Number(p.review_count || 0) + ' reviews</span></p><b>' + money(p.price) + '</b><div><button data-add="' + esc(p.id) + '">Add to bag +</button><button data-rate="' + esc(p.id) + '">Rate</button></div></article>';
+}
+function render() {
+  const featured = document.querySelector("#featured");
+  if (featured) featured.innerHTML = products.slice(0, 4).map(card).join("") || emptyState();
+  const list = document.querySelector("#products");
+  if (list) {
+    const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+    const category = document.querySelector("#category");
+    if (category) category.innerHTML = '<option value="">All categories</option>' + categories.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("");
+    filter();
+  }
+  document.querySelectorAll("#cartCount").forEach(x => x.textContent = String(bag.reduce((n, x) => n + x.qty, 0)));
+  const contact = document.querySelector("#contactWA");
+  if (contact) contact.setAttribute("href", wa("Hello MR Store! I would like to know about your products."));
+}
+function filter() {
+  const search = document.querySelector("#search"), category = document.querySelector("#category");
+  const sort = document.querySelector("#sort"), list = document.querySelector("#products");
+  if (!search || !category || !sort || !list) return;
+  const q = search.value.toLowerCase(), c = category.value, s = sort.value;
+  const filtered = products.filter(p => (!c || p.category === c) && (String(p.name) + " " + String(p.category) + " " + String(p.description || "")).toLowerCase().includes(q));
+  if (s === "low") filtered.sort((a,b) => a.price - b.price);
+  if (s === "high") filtered.sort((a,b) => b.price - a.price);
+  if (s === "rating") filtered.sort((a,b) => b.rating - a.rating);
+  list.innerHTML = filtered.map(card).join("") || (products.length ? '<div class="empty-state"><h3>No matching products.</h3><p>Search ya category change karke dobara try karein.</p></div>' : emptyState());
+  const count = document.querySelector("#count");
+  if (count) count.textContent = filtered.length + " products";
+}
+function drawBag() {
+  try { localStorage.setItem("mrbag", JSON.stringify(bag)); } catch {}
+  document.querySelectorAll("#cartCount").forEach(x => x.textContent = String(bag.reduce((n, x) => n + x.qty, 0)));
+  const box = document.querySelector("#cartItems");
+  if (box) box.innerHTML = bag.map(x => '<p>' + esc(x.name) + ' × ' + x.qty + ' <button data-remove="' + esc(x.id) + '">Remove</button></p>').join("") || "Your bag is empty";
+  const total = bag.reduce((n, x) => n + x.price * x.qty, 0);
+  const totalNode = document.querySelector("#cartTotal");
+  if (totalNode) totalNode.textContent = money(total);
+}
+async function init() {
+  if (db) {
+    try {
+      const [productResult, settingsResult] = await Promise.all([
+        db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at")
+          .eq("active", true).eq("approval_status", "approved").order("created_at", { ascending: false }).limit(80),
+        db.from("store_settings").select("store_name,whatsapp").eq("id", 1).maybeSingle()
+      ]);
+      if (productResult.error) throw productResult.error;
+      products = productResult.data || [];
+      if (settingsResult.data) settings = Object.assign({}, settings, settingsResult.data);
+    } catch (error) {
+      console.warn("MR Store data load failed:", error && error.message ? error.message : error);
+      if (window.MRNotify) window.MRNotify("Store data load nahi hui. Dobara refresh karein.");
+    }
+  }
+  render();
+}
+document.addEventListener("click", async e => {
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    const product = products.find(x => x.id === add.dataset.add);
+    if (!product) return;
+    const existing = bag.find(x => x.id === product.id);
+    existing ? existing.qty++ : bag.push({ id: product.id, name: product.name, price: Number(product.price), qty: 1 });
+    drawBag();
+    const cart = document.querySelector("#cart");
+    if (cart) cart.classList.add("show");
+    if (window.MRNotify) window.MRNotify("Added to bag: " + product.name);
+  }
+  const rate = e.target.closest("[data-rate]");
+  if (rate) {
+    const value = Number(prompt("Rate this product from 1 to 5"));
+    if (!Number.isFinite(value) || value < 1 || value > 5) { if (window.MRNotify) window.MRNotify("Rating 1 se 5 ke darmiyan dein."); }
+    else if (!db) { if (window.MRNotify) window.MRNotify("Rating service abhi available nahi."); }
+    else {
+      const result = await db.from("ratings").insert({ product_id: rate.dataset.rate, rating: value });
+      if (window.MRNotify) window.MRNotify(result.error ? "Rating submit nahi ho saki." : "Shukriya! Aapki rating submit ho gayi.");
+    }
+  }
+  const remove = e.target.closest("[data-remove]");
+  if (remove) {
+    bag = bag.filter(x => x.id !== remove.dataset.remove);
+    drawBag();
+    if (window.MRNotify) window.MRNotify("Item removed from your bag.");
+  }
+});
+["search", "category", "sort"].forEach(id => {
+  const node = document.querySelector("#" + id);
+  if (node) node.addEventListener(id === "search" ? "input" : "change", filter);
+});
+const cartOpen = document.querySelector("#cartOpen");
+if (cartOpen) cartOpen.addEventListener("click", () => {
+  const cart = document.querySelector("#cart");
+  if (cart) cart.classList.add("show");
+  if (window.MRNotify) window.MRNotify("Your bag is open.");
+});
+const cartClose = document.querySelector("#cartClose");
+if (cartClose) cartClose.addEventListener("click", () => {
+  const cart = document.querySelector("#cart");
+  if (cart) cart.classList.remove("show");
+  if (window.MRNotify) window.MRNotify("Your bag is closed.");
+});
+const checkout = document.querySelector("#checkout");
+if (checkout) checkout.addEventListener("click", () => {
+  if (!bag.length) { if (window.MRNotify) window.MRNotify("Your bag is empty."); return; }
+  const total = bag.reduce((n, x) => n + x.price * x.qty, 0);
+  if (window.MRNotify) window.MRNotify("Opening WhatsApp with your order details...");
+  window.open(wa("Hello " + settings.store_name + "! My order:\n" + bag.map(x => x.name + " x " + x.qty).join("\n") + "\nTotal: " + money(total)), "_blank", "noopener");
+});
+const footer = document.querySelector("#footer");
+if (footer) footer.innerHTML = "<p>MR STORE · ACCESSORIES & MORE</p><p>© " + new Date().getFullYear() + " MR Store · <a href=\"admin.html\">Admin</a></p>";
+drawBag();
+init();
