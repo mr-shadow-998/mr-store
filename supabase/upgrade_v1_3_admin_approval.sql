@@ -9,6 +9,7 @@ grant select on table public.products to anon;
 grant select on table public.store_settings to anon;
 grant select, insert, update, delete on table public.products to authenticated;
 grant select, insert, update, delete on table public.supplier_import_queue to authenticated;
+revoke all on table public.admin_users from authenticated;
 grant select on table public.admin_users to authenticated;
 
 create or replace function public.admin_approve_supplier_import(p_queue_id uuid)
