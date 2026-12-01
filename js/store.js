@@ -22,7 +22,7 @@ function emptyState() {
 }
 function card(p) {
   const image = p.image_url
-    ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(\'photo-missing\')">'
+    ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(\'photo-missing\');this.parentElement.insertAdjacentHTML(\'beforeend\',\'<span class=&quot;photo-mark&quot;>MR</span>\')">'
     : "";
   const video = p.video_url
     ? '<div class="product-video"><video controls preload="none" playsinline style="width:100%;max-height:220px;border-radius:12px;background:#000" aria-label="Product video: ' + esc(p.name) + '"><source src="' + esc(p.video_url) + '"></video></div>'
