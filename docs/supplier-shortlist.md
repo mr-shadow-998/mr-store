@@ -2,24 +2,27 @@
 
 Research date: 1 December 2026. These are candidates to compare, not approved suppliers. No account, order, or API connection has been made.
 
-## 1. MobiMart Wholesale — focused mobile accessories
+## 1. MobiMart Wholesale — first test candidate for phone accessories
 
 Website: https://mobimartwholesale.com/
 
-- Product range shown: chargers, cables, power banks, earbuds, neckbands, speakers, microphones and mobile gadgets.
-- The site says it delivers across Pakistan with COD.
-- Its FAQ states a minimum order value of Rs. 5,000; accessories generally start from 3 pieces and gadgets from 1 piece.
-- Best fit: testing mobile accessories and gadgets with smaller quantities.
-- Verify current prices, delivery charges, returns, warranty and stock with the supplier before ordering.
+- Focused on mobile accessories: chargers, cables, power banks, earbuds, neckbands, speakers and gadgets.
+- Publishes quantity-based wholesale prices, MOQ and COD delivery details.
+- Minimum total order: Rs. 5,000. Accessories generally start from 3 pieces; gadgets may start from 1 piece.
+- Public examples (check live price/stock again before buying):
+  - Super X Force fast charger: Rs. 310 each for 3–5 pieces; Rs. 275 each for 24+ pieces; MOQ 3.
+  - Pro-2 Black wireless earbuds: Rs. 910 each for 3–5 pieces; Rs. 805 each for 24+ pieces; MOQ 3.
+- At MR Store's 40% markup, those example item prices would calculate to Rs. 434 and Rs. 1,274 respectively before any separate freight/COD cost. This is only a pricing illustration, not an approved listing.
+- Best fit: a first small-batch test for mobile accessories where quantity tiers and product prices are visible.
 
-## 2. QS Enterprise — broader local catalogue
+## 2. QS Enterprise — broader category candidate
 
 Website: https://qsenterprise.com/
 
-- The website lists mobile, computer, home-use and other everyday products.
-- It advertises wholesale and retail buying and nationwide delivery/COD.
-- Best fit: broad product range for MR Store beyond only phone accessories.
-- Wholesale price lists, minimum order and returns should be confirmed directly.
+- Its catalogue covers mobile/computer accessories, chargers, earbuds, power banks, smart watches, gaming, camera/TV, automobile, home-use and other everyday categories.
+- Advertises wholesale/retail purchasing and nationwide delivery.
+- Public product prices are visible, but a comparable dealer/wholesale price list and MOQ were not verified.
+- Best fit: broader range beyond only phone accessories, after getting a written reseller/wholesale quote.
 
 ## 3. 1688 — low factory-price sourcing candidate
 
@@ -41,13 +44,13 @@ Website: https://www.alibaba.com/
 
 ## Recommendation
 
-Start by comparing **QS Enterprise** for broader categories and **MobiMart** for mobile accessories. Neither has been proven cheapest from public catalogue pages alone; request comparable wholesale quotes for the same 5–10 products. Use 1688 later if an agent and landed-cost calculation make importing worthwhile.
+For the first phone-accessory test, **MobiMart is the clearest candidate** because it publishes quantity-based rates, minimum quantities and COD delivery information. For a wider catalogue, request a wholesale quote from **QS Enterprise**. I cannot truthfully call either the cheapest overall until the same product/model is compared at the same quantity with delivery, returns and quality included. 1688 may have lower factory prices, but it is not automatically the cheapest landed cost in Pakistan.
 
 ## Required comparison before supplier approval
 
 1. Exact product model/specification and real photos.
 2. Unit price at 1, 3, 5, 10 and 20 pieces.
-3. Minimum order and delivery charges to the customer's/owner's city.
+3. Minimum order and delivery charges to the destination city.
 4. COD availability, dispatch time and tracking.
 5. Return/defect/warranty policy.
 6. Live stock confirmation and restock frequency.
