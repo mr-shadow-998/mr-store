@@ -12,7 +12,7 @@ https://mr-shadow-998.github.io/mr-store/
 - Supplier markup target: 40%
 - Currency: PKR
 - Visual direction: dark emerald, charcoal and champagne gold; responsive premium storefront.
-- Hero artwork: local lightweight SVG; no third-party hero image request.
+- Hero visual: premium Unsplash electronics-store photo by Jason Leung, optimized to 1600px and layered under the dark emerald/gold overlay. Free to use under the Unsplash License: https://unsplash.com/photos/smartphones-displayed-on-stands-in-a-store-8M0bVuFI7MY
 - Fonts: system font stack to reduce render-blocking external requests.
 
 ## Current features
