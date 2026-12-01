@@ -1,4 +1,4 @@
-// Public browser settings only. Never put Supabase service_role or AI/Markaz secrets here.
+// Public browser settings only. Never put Supabase service_role, AI, or supplier secrets here.
 window.MR_CONFIG={
   supabaseUrl:"https://mloaepvdcnnmsmaewasc.supabase.co",
   supabaseAnonKey:"sb_publishable_5XzfmWuKnrHF8QzaOAMYUg_wIOWXAkU",
