@@ -63,18 +63,35 @@ function drawBag() {
   const totalNode = document.querySelector("#cartTotal");
   if (totalNode) totalNode.textContent = money(total);
 }
+const STORE_CACHE_KEY = "mrstore_public_cache_v2";
+function readStoreCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "null");
+    if (!cached || Date.now() - cached.savedAt > 5 * 60 * 1000) return false;
+    if (Array.isArray(cached.products)) products = cached.products;
+    if (cached.settings && typeof cached.settings === "object") settings = Object.assign({}, settings, cached.settings);
+    return true;
+  } catch { return false; }
+}
+function writeStoreCache() {
+  try { localStorage.setItem(STORE_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), products, settings })); } catch {}
+}
 async function init() {
   const needsCatalogue = !!(document.querySelector("#featured") || document.querySelector("#products"));
   const needsSettings = !!(document.querySelector("#contactWA") || document.querySelector("#cart"));
   if (!db || (!needsCatalogue && !needsSettings)) { render(); return; }
+  const hadFreshCache = readStoreCache();
+  if (hadFreshCache) render();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
   try {
     const requests = [];
     const productIndex = needsCatalogue ? requests.push(
       db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at")
-        .eq("active", true).eq("approval_status", "approved").neq("stock_status", "out_of_stock").order("created_at", { ascending: false }).limit(80)
+        .eq("active", true).eq("approval_status", "approved").neq("stock_status", "out_of_stock").order("created_at", { ascending: false }).limit(60).abortSignal(controller.signal)
     ) - 1 : -1;
     const settingsIndex = needsSettings ? requests.push(
-      db.from("store_settings").select("store_name,whatsapp").eq("id", 1).maybeSingle()
+      db.from("store_settings").select("store_name,whatsapp").eq("id", 1).maybeSingle().abortSignal(controller.signal)
     ) - 1 : -1;
     const results = await Promise.all(requests);
     if (productIndex >= 0) {
@@ -82,9 +99,12 @@ async function init() {
       products = results[productIndex].data || [];
     }
     if (settingsIndex >= 0 && results[settingsIndex].data) settings = Object.assign({}, settings, results[settingsIndex].data);
+    writeStoreCache();
   } catch (error) {
     console.warn("MR Store data load failed:", error && error.message ? error.message : error);
-    if (window.MRNotify) window.MRNotify("Store data load nahi hui. Dobara refresh karein.");
+    if (!hadFreshCache && window.MRNotify) window.MRNotify("Internet slow hai. Store dobara refresh karein.");
+  } finally {
+    clearTimeout(timeout);
   }
   render();
 }
