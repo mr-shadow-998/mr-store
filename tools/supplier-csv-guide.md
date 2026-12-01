@@ -11,6 +11,7 @@ Yeh importer common Shopify/WooCommerce style CSV files aur milte-julte supplier
 - Category
 - Description
 - Image URL / image link
+- Supplier URL / source URL / product URL (order handoff link)
 - Stock / availability / quantity
 - Handle / slug
 - Option1 / Option2 values for variants
