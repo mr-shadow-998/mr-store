@@ -58,8 +58,9 @@ Google lists free input/output tokens for selected Gemini models and changing qu
 
 ## Desktop queue helper
 - Source scripts: tools/setup-queue-agent.ps1 and tools/queue-agent.ps1.
-- After the one-time setup script is run, a Windows scheduled task checks Desktop que.txt every 60 seconds while the PC is powered on and the Windows user is logged in. The task is not yet installed on the owner's desktop.
-- It uses a Gemini free-tier key stored locally with Windows DPAPI CurrentUser encryption; it never writes the key to text files or GitHub. The key has not yet been created or installed.
+- The owner desktop now has a Windows Startup-folder shortcut that launches the PowerShell agent at logon; it checks Desktop que.txt every 60 seconds while the PC is powered on and the Windows user is logged in. Task Scheduler registration returned Access Denied, so the Startup shortcut is used instead.
+- The Gemini key is not installed yet; the agent is currently monitor-only. Desktop\\MR-Store-Agent\\Install-Gemini-Key.cmd securely stores a copied Google AI Studio key with Windows DPAPI CurrentUser encryption and clears the clipboard. The key is never written to text files or GitHub.
+- After the key is installed, the agent automatically retries queued work that was waiting for a key.
 - It appends Roman Urdu results to ans.txt, records blockers in help.txt, and archives completed queue tasks under Desktop\MR-Store-Agent.
 - Local tool permissions are restricted to the MR Store workspace, approved public HTTPS pages, JavaScript syntax checks and the public store health check. It cannot access Gmail, Chrome cookies, passwords, OTPs, banking data, make purchases, send emails, publish GitHub changes, or mutate Supabase.
 - It can open an approved site in Chrome/default browser but cannot control authenticated Chrome tabs or click account pages.
