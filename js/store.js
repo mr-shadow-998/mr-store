@@ -10,7 +10,7 @@ let bag = [];
 try {
   const saved = JSON.parse(localStorage.getItem("mrbag") || "[]");
   if (Array.isArray(saved)) bag = saved.filter(x => x && typeof x.id === "string" && Number(x.qty) > 0 && Number(x.price) >= 0)
-    .map(x => ({ id: x.id, name: String(x.name || ""), price: Number(x.price), qty: Math.max(1, Math.floor(Number(x.qty))), supplier_name:String(x.supplier_name||""), supplier_url:String(x.supplier_url||""), supplier_cost:Number(x.supplier_cost||0) }));
+    .map(x => ({ id: x.id, name: String(x.name || ""), price: Number(x.price), qty: Math.max(1, Math.floor(Number(x.qty))) }));
 } catch { bag = []; }
 
 const money = n => C.currency + " " + Number(n || 0).toLocaleString("en-PK", { maximumFractionDigits: 2 });
@@ -24,7 +24,10 @@ function card(p) {
   const image = p.image_url
     ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(\'photo-missing\')">'
     : "";
-  return '<article class="product"><div class="photo">' + (image || '<span class="photo-mark">MR</span>') + '</div><small>' + esc(p.category) + '</small><h3>' + esc(p.name) + '</h3><p class="stars" aria-label="Rating ' + Number(p.rating || 0) + ' out of 5">★★★★★ <span>' + Number(p.rating || 0).toFixed(1) + ' · ' + Number(p.review_count || 0) + ' reviews</span></p><b>' + money(p.price) + '</b><div><button data-add="' + esc(p.id) + '">Add to bag +</button><button data-rate="' + esc(p.id) + '">Rate</button></div></article>';
+  const hasReviews = Number(p.review_count || 0) > 0;
+  const rating = hasReviews ? '<p class="stars" aria-label="Rating ' + Number(p.rating || 0) + ' out of 5">★★★★★ <span>' + Number(p.rating || 0).toFixed(1) + ' · ' + Number(p.review_count || 0) + ' reviews</span></p>' : '<p class="stars"><span>New · No reviews yet</span></p>';
+  const availability = p.stock_status === "in_stock" ? '<small class="product-stock">Stock listed · confirm before dispatch</small>' : '<small class="product-stock">Pre-order · stock confirmation required</small>';
+  return '<article class="product"><div class="photo">' + (image || '<span class="photo-mark">MR</span>') + '</div><small>' + esc(p.category) + '</small><h3>' + esc(p.name) + '</h3>' + availability + rating + '<b>' + money(p.price) + '</b><div><button data-add="' + esc(p.id) + '">Add to bag +</button><button data-rate="' + esc(p.id) + '">Rate</button></div></article>';
 }
 function render() {
   const featured = document.querySelector("#featured");
@@ -87,7 +90,7 @@ async function init() {
   try {
     const requests = [];
     const productIndex = needsCatalogue ? requests.push(
-      db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at,supplier_name,supplier_url,supplier_cost")
+      db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at,stock_status")
         .eq("active", true).eq("approval_status", "approved").neq("stock_status", "out_of_stock").order("created_at", { ascending: false }).limit(60).abortSignal(controller.signal)
     ) - 1 : -1;
     const settingsIndex = needsSettings ? requests.push(
@@ -114,7 +117,7 @@ document.addEventListener("click", async e => {
     const product = products.find(x => x.id === add.dataset.add);
     if (!product) return;
     const existing = bag.find(x => x.id === product.id);
-    existing ? existing.qty++ : bag.push({ id: product.id, name: product.name, price: Number(product.price), qty: 1, supplier_name: product.supplier_name||"", supplier_url: product.supplier_url||"", supplier_cost: Number(product.supplier_cost||0) });
+    existing ? existing.qty++ : bag.push({ id: product.id, name: product.name, price: Number(product.price), qty: 1 });
     drawBag();
     const cart = document.querySelector("#cart");
     if (cart) cart.classList.add("show");
@@ -159,7 +162,7 @@ if (checkout) checkout.addEventListener("click", () => {
   const total = bag.reduce((n, x) => n + x.price * x.qty, 0);
   if (window.MRNotify) window.MRNotify("Opening WhatsApp with your order details...");
   const lines = bag.map(x => { const source = x.supplier_url ? "\nSupplier: " + (x.supplier_name || "Source") + "\nBUY LINK: " + x.supplier_url + (x.supplier_cost ? "\nSupplier cost: " + money(x.supplier_cost) + " / pc" : "") : "\nSupplier source: Not linked yet"; return x.name + " x " + x.qty + "\nMR Store price: " + money(x.price) + " / pc" + source; }).join("\n\n");
-  window.open(wa("Hello " + settings.store_name + "! New order request:\n\n" + lines + "\n\nOrder total: " + money(total) + "\nPlease confirm customer name, phone, full address, stock and delivery before accepting."), "_blank", "noopener");
+  window.open(wa("Hello " + settings.store_name + "! New order request:\n\n" + lines + "\n\nOrder total: " + money(total) + "\nPlease confirm customer name, phone, full address, supplier stock, MOQ and delivery before accepting."), "_blank", "noopener");
 });
 const footer = document.querySelector("#footer");
 if (footer) footer.innerHTML = "<p>MR STORE · ACCESSORIES & MORE</p><p>© " + new Date().getFullYear() + " MR Store · <a href=\"admin.html\">Admin</a></p>";
