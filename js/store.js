@@ -161,7 +161,7 @@ if (checkout) checkout.addEventListener("click", () => {
   if (!bag.length) { if (window.MRNotify) window.MRNotify("Your bag is empty."); return; }
   const total = bag.reduce((n, x) => n + x.price * x.qty, 0);
   if (window.MRNotify) window.MRNotify("Opening WhatsApp with your order details...");
-  const lines = bag.map(x => { const source = x.supplier_url ? "\nSupplier: " + (x.supplier_name || "Source") + "\nBUY LINK: " + x.supplier_url + (x.supplier_cost ? "\nSupplier cost: " + money(x.supplier_cost) + " / pc" : "") : "\nSupplier source: Not linked yet"; return x.name + " x " + x.qty + "\nMR Store price: " + money(x.price) + " / pc" + source; }).join("\n\n");
+  const lines = bag.map(x => x.name + " x " + x.qty + "\\nMR Store price: " + money(x.price) + " / pc").join("\\n\\n");
   window.open(wa("Hello " + settings.store_name + "! New order request:\n\n" + lines + "\n\nOrder total: " + money(total) + "\nPlease confirm customer name, phone, full address, supplier stock, MOQ and delivery before accepting."), "_blank", "noopener");
 });
 const footer = document.querySelector("#footer");
