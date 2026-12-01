@@ -12,7 +12,7 @@ $KeyFile = Join-Path $env:LOCALAPPDATA "MRStoreAgent\gemini.dpapi"
 $StopFile = Join-Path $AgentRoot "STOP_AGENT"
 $LogFile = Join-Path $AgentRoot "agent.log"
 $Model = "gemini-3.8-flash"
-$AllowedHosts = @("aistudio.google.com", "ai.google.dev", "google.com", "www.google.com", "supabase.com", "github.com", "markaz.app", "www.markaz.app", "portal.markaz.app", "mr-shadow-998.github.io", "n8n.io")
+$AllowedHosts = @("aistudio.google.com", "ai.google.dev", "google.com", "www.google.com", "supabase.com", "github.com", "mr-shadow-998.github.io", "n8n.io")
 function Get-Hash([string]$Value) {
   $sha = [System.Security.Cryptography.SHA256]::Create()
   try { return [Convert]::ToBase64String($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($Value))) } finally { $sha.Dispose() }
