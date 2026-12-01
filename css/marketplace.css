@@ -146,3 +146,68 @@ footer a{color:#ffc18b}
  .mr-reveal{opacity:1;transform:none;transition:none}
  .skeleton-photo{animation:none}
 }
+
+
+/* Dark VIP theme: restore the owner's selected charcoal + champagne palette. */
+:root{--ink:#090b0a;--ink2:#111713;--panel:#151b17;--gold:#d5ad68;--gold2:#f1d7a6;--cream:#f5f1e8;--muted:#a9aea7;--line:rgba(213,173,104,.22);--white:#fff;--shadow:0 22px 70px rgba(0,0,0,.32);--accent:#d5ad68;--paper:#090b0a}
+body{background:#090b0a;color:#f5f1e8}
+body:before{background:radial-gradient(ellipse at 80% 0%,rgba(213,173,104,.08),transparent 38%),linear-gradient(180deg,#0e120f,#090b0a 82%)}
+header{background:rgba(9,11,10,.94);border-bottom:1px solid rgba(213,173,104,.22);box-shadow:0 8px 28px #0006}
+.logo{color:#d5ad68} .logo small{color:#e8ddc8}
+nav a,header button{color:#e4dfd4}
+header button{background:#111713;border:1px solid #9b7948;color:#f1d7a6}
+header button b{background:#d5ad68;color:#10130f}
+.hero{background-color:#090d0a;background-image:linear-gradient(90deg,#090d0a 0%,rgba(9,13,10,.94) 38%,rgba(9,13,10,.28) 100%),url("../assets/mr-hero.svg?v=20261201-2");box-shadow:0 22px 60px #0008}
+.hero small,.eyebrow,.pagehero small,.section small{color:#d5ad68}
+.hero h1 em,.pagehero h1 em,h2 em{color:#d5ad68}
+.hero p,.pagehero p{color:#c2c4bc}
+.btn{background:linear-gradient(110deg,#b88b4d,#f1d7a6);color:#11150f;border:1px solid #e5c58c;border-radius:3px}
+.btn-outline{border:1px solid rgba(213,173,104,.45);border-radius:3px;color:#f1d7a6}
+.trust-strip{background:#101611;border-color:rgba(213,173,104,.18);box-shadow:none}
+.trust-strip div{color:#d0d0c8}.trust-strip b{color:#d5ad68}
+.heading h2,.section h2{color:#f5f1e8}.heading h2 em,.section h2 em,.heading>a{color:#d5ad68}
+.category-card{background:linear-gradient(145deg,#171d18,#101511);border:1px solid rgba(213,173,104,.2);box-shadow:0 10px 30px #0004}
+.category-card span,.category-card b{color:#d5ad68}.category-card h3{color:#f5f1e8}.category-card p,.category-intro{color:#b4b8af}
+.product{background:linear-gradient(150deg,#171d18,#0f1410);border:1px solid rgba(213,173,104,.18);box-shadow:0 10px 28px #0005}
+.product:hover{border-color:rgba(213,173,104,.55);box-shadow:0 18px 42px #0009}
+.photo{background:radial-gradient(circle at 50% 45%,#33372e,#151a16 68%);color:#d5ad68}
+.product>small,.product>b{color:#d5ad68}.product h3{color:#f5f1e8}.product p{color:#a9aea7}
+.product button{background:#171d18;border:1px solid rgba(213,173,104,.35);color:#f1d7a6;border-radius:3px}
+.product button:hover{background:#d5ad68;color:#111}
+.pagehero{background:linear-gradient(110deg,#111713,#090b0a);color:#f5f1e8;border-bottom:1px solid rgba(213,173,104,.2)}
+.tools input,.tools select,.admin input,.admin textarea,.admin select{background:#111713!important;color:#f5f1e8!important;border:1px solid rgba(213,173,104,.28)!important;border-radius:3px}
+.tools select option{background:#111713;color:#f5f1e8}
+#count{color:#a9aea7}
+.cart{background:#101611;color:#f5f1e8;border-left:1px solid rgba(213,173,104,.25);box-shadow:-20px 0 60px #000a}
+.cart h2{color:#f5f1e8}.cart p{border-color:rgba(213,173,104,.16)}
+.cart button:not(.btn){background:#171d18;color:#d5ad68;border:1px solid rgba(213,173,104,.3)}
+.admin{color:#f5f1e8}.admin h1,.admin em{color:#f5f1e8}
+.panel{background:#111713;border:1px solid rgba(213,173,104,.2);border-radius:4px;box-shadow:0 15px 40px #0006}
+.panel h2{color:#f1d7a6}.admin label{color:#d1c8b7}
+.admin-note,.approval-card p,.approval-prices span,.admin-product small{color:#a9aea7}
+.tabs button{background:#171d18;color:#e9d6b3;border:1px solid rgba(213,173,104,.25);border-radius:3px}
+.tabs button:hover,.tabs button:focus{background:#d5ad68;color:#111}
+.count-pill{background:#3b3020;color:#f1d7a6}
+.queue-summary{background:#171d18;border-left-color:#d5ad68;color:#e9d6b3}
+.approval-card{background:#151b17;border:1px solid rgba(213,173,104,.2);border-radius:4px}
+.approval-card h3{color:#f1d7a6}.approval-prices{border-color:rgba(213,173,104,.18)}.approval-prices b{color:#d5ad68}
+.pending-tag{background:#3b3020;color:#f1d7a6}
+.reject-btn,.admin-product button{background:#171d18;color:#d5ad68;border:1px solid rgba(213,173,104,.3);border-radius:3px}
+.price-preview{background:#171d18;color:#e9d6b3}
+.admin-product{border-color:rgba(213,173,104,.18)}
+footer{background:#070907;color:#c9c7be;border-top:1px solid rgba(213,173,104,.2)}
+footer a{color:#d5ad68}
+.skeleton-photo{background:linear-gradient(90deg,#151b17,#202820,#151b17);background-size:200% 100%}
+.skeleton-line{background:#202820}
+#mr-help-launch{background:linear-gradient(110deg,#b88b4d,#f1d7a6)!important;color:#10130f!important;border:1px solid #e5c58c!important;border-radius:3px!important}
+#mr-help-box{background:#101611!important;color:#f5f1e8!important;border:1px solid rgba(213,173,104,.4)!important}
+#mr-help-head{background:#090d0a!important;border-bottom:1px solid rgba(213,173,104,.3)!important}
+#mr-help-head small,#mr-help-close,#mr-help-links a{color:#d5ad68!important}
+#mr-help-log{background:#101611!important}
+#mr-help-log p{background:#242b24!important;border:1px solid #353c32!important;color:#f5f1e8!important}
+#mr-help-log p.user{background:#3b3020!important;border-color:#735d38!important}
+#mr-help-form,#mr-help-links,#mr-help-status{background:#0b100c!important;border-color:rgba(213,173,104,.2)!important}
+#mr-help-input{background:#151c16!important;color:#fff!important;border:1px solid #4a4a3e!important}
+#mr-help-form button{background:#d5ad68!important;color:#111!important}
+#mr-help-status{color:#d5ad68!important}
+@media(max-width:620px){header{background:rgba(9,11,10,.97)}.hero{background-image:linear-gradient(90deg,#090d0a 0%,rgba(9,13,10,.9) 52%,rgba(9,13,10,.35) 100%),url("../assets/mr-hero.svg?v=20261201-2")}}
