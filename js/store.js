@@ -10,7 +10,7 @@ let bag = [];
 try {
   const saved = JSON.parse(localStorage.getItem("mrbag") || "[]");
   if (Array.isArray(saved)) bag = saved.filter(x => x && typeof x.id === "string" && Number(x.qty) > 0 && Number(x.price) >= 0)
-    .map(x => ({ id: x.id, name: String(x.name || ""), price: Number(x.price), qty: Math.max(1, Math.floor(Number(x.qty))) }));
+    .map(x => ({ id: x.id, name: String(x.name || ""), price: Number(x.price), qty: Math.max(1, Math.floor(Number(x.qty))), supplier_name:String(x.supplier_name||""), supplier_url:String(x.supplier_url||""), supplier_cost:Number(x.supplier_cost||0) }));
 } catch { bag = []; }
 
 const money = n => C.currency + " " + Number(n || 0).toLocaleString("en-PK", { maximumFractionDigits: 2 });
@@ -87,7 +87,7 @@ async function init() {
   try {
     const requests = [];
     const productIndex = needsCatalogue ? requests.push(
-      db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at")
+      db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at,supplier_name,supplier_url,supplier_cost")
         .eq("active", true).eq("approval_status", "approved").neq("stock_status", "out_of_stock").order("created_at", { ascending: false }).limit(60).abortSignal(controller.signal)
     ) - 1 : -1;
     const settingsIndex = needsSettings ? requests.push(
@@ -114,7 +114,7 @@ document.addEventListener("click", async e => {
     const product = products.find(x => x.id === add.dataset.add);
     if (!product) return;
     const existing = bag.find(x => x.id === product.id);
-    existing ? existing.qty++ : bag.push({ id: product.id, name: product.name, price: Number(product.price), qty: 1 });
+    existing ? existing.qty++ : bag.push({ id: product.id, name: product.name, price: Number(product.price), qty: 1, supplier_name: product.supplier_name||"", supplier_url: product.supplier_url||"", supplier_cost: Number(product.supplier_cost||0) });
     drawBag();
     const cart = document.querySelector("#cart");
     if (cart) cart.classList.add("show");
