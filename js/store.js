@@ -66,7 +66,7 @@ function drawBag() {
   const totalNode = document.querySelector("#cartTotal");
   if (totalNode) totalNode.textContent = money(total);
 }
-const STORE_CACHE_KEY = "mrstore_public_cache_v2";
+const STORE_CACHE_KEY = "mrstore_public_cache_v3";
 function readStoreCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "null");
