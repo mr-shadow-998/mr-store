@@ -6,7 +6,7 @@ update public.store_settings
 set whatsapp='923156282150', support_email='lurob1000@gmail.com'
 where id=1;
 
--- Supplier/import fields support the approval-first Markaz workflow.
+-- Supplier/import fields support the approval-first supplier workflow.
 alter table public.products
   add column if not exists supplier_name text,
   add column if not exists supplier_sku text,
@@ -17,7 +17,7 @@ alter table public.products
 
 create table if not exists public.supplier_import_queue (
   id uuid primary key default gen_random_uuid(),
-  supplier_name text not null default 'Markaz',
+  supplier_name text not null default 'Other supplier',
   supplier_sku text,
   product_name text not null,
   category text,
