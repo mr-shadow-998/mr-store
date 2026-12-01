@@ -24,10 +24,13 @@ function card(p) {
   const image = p.image_url
     ? '<img src="' + esc(p.image_url) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(\'photo-missing\')">'
     : "";
+  const video = p.video_url
+    ? '<div class="product-video"><video controls preload="none" playsinline style="width:100%;max-height:220px;border-radius:12px;background:#000" aria-label="Product video: ' + esc(p.name) + '"><source src="' + esc(p.video_url) + '"></video></div>'
+    : "";
   const hasReviews = Number(p.review_count || 0) > 0;
   const rating = hasReviews ? '<p class="stars" aria-label="Rating ' + Number(p.rating || 0) + ' out of 5">★★★★★ <span>' + Number(p.rating || 0).toFixed(1) + ' · ' + Number(p.review_count || 0) + ' reviews</span></p>' : '<p class="stars"><span>New · No reviews yet</span></p>';
   const availability = p.stock_status === "in_stock" ? '<small class="product-stock">Stock listed · confirm before dispatch</small>' : '<small class="product-stock">Pre-order · stock confirmation required</small>';
-  return '<article class="product"><div class="photo">' + (image || '<span class="photo-mark">MR</span>') + '</div><small>' + esc(p.category) + '</small><h3>' + esc(p.name) + '</h3>' + availability + rating + '<b>' + money(p.price) + '</b><div><button data-add="' + esc(p.id) + '">Add to bag +</button><button data-rate="' + esc(p.id) + '">Rate</button></div></article>';
+  return '<article class="product"><div class="photo">' + (image || '<span class="photo-mark">MR</span>') + '</div>' + video + '<small>' + esc(p.category) + '</small><h3>' + esc(p.name) + '</h3>' + availability + rating + '<b>' + money(p.price) + '</b><div><button data-add="' + esc(p.id) + '">Add to bag +</button><button data-rate="' + esc(p.id) + '">Rate</button></div></article>';
 }
 function render() {
   const featured = document.querySelector("#featured");
@@ -66,7 +69,7 @@ function drawBag() {
   const totalNode = document.querySelector("#cartTotal");
   if (totalNode) totalNode.textContent = money(total);
 }
-const STORE_CACHE_KEY = "mrstore_public_cache_v3";
+const STORE_CACHE_KEY = "mrstore_public_cache_v4";
 function readStoreCache() {
   try {
     const cached = JSON.parse(localStorage.getItem(STORE_CACHE_KEY) || "null");
@@ -90,7 +93,7 @@ async function init() {
   try {
     const requests = [];
     const productIndex = needsCatalogue ? requests.push(
-      db.from("products").select("id,name,category,price,rating,review_count,description,image_url,created_at,stock_status")
+      db.from("products").select("id,name,category,price,rating,review_count,description,image_url,video_url,created_at,stock_status")
         .eq("active", true).eq("approval_status", "approved").neq("stock_status", "out_of_stock").order("created_at", { ascending: false }).limit(60).abortSignal(controller.signal)
     ) - 1 : -1;
     const settingsIndex = needsSettings ? requests.push(
