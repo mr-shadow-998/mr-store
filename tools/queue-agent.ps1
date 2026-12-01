@@ -161,6 +161,12 @@ while ($true) {
     $state = Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json
     $queueText = Get-Content -LiteralPath $QueueFile -Raw -Encoding UTF8
     $hash = Get-Hash $queueText
+    if ($queueText.Trim() -and $hash -eq $state.failedHash -and $state.waitingForKey -eq $true -and (Test-Path -LiteralPath $KeyFile)) {
+      $state.failedHash = ""
+      $state.waitingForKey = $false
+      $state | ConvertTo-Json | Set-Content -LiteralPath $StateFile -Encoding UTF8
+      Add-Log "Gemini key detected after monitor-only mode; retrying queued task."
+    }
     if ($queueText.Trim() -and $hash -ne $state.lastHash -and $hash -ne $state.failedHash) {
       Add-Log "New queue request detected."
       $sensitive = '(?i)(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,}|sb_secret_[A-Za-z0-9_-]+|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|xox[baprs]-[A-Za-z0-9-]+|AKIA[0-9A-Z]{16}|-----BEGIN PRIVATE KEY-----|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b(?:\+?92|0)?3\d{9}\b|\b\d{5}-\d{7}-\d\b|password\s*[:=]|passcode\s*[:=]|OTP\s*[:=]|CNIC\s*[:=]|bank account\s*[:=]|card number\s*[:=]|IBAN\s*[:=]|account\s*(?:number|no)\s*[:=]|order\s*(?:id|number|no)\s*[:#=]\s*[A-Z0-9-]+|tracking\s*(?:id|number|no)\s*[:#=]\s*[A-Z0-9-]+|delivery\s*address\s*[:=]|customer\s*(?:name|phone|email)\s*[:=])'
@@ -173,6 +179,7 @@ while ($true) {
         if (!$apiKey) {
           Add-Help "Naya queue task mila lekin Gemini API key secure setup mein nahi. Google AI Studio se free-tier key banayein, copy karein, phir Desktop MR-Store-Agent launcher dobara chalayein. Key ko chat ya txt file mein paste na karein."
           $state.failedHash = $hash
+          $state.waitingForKey = $true
           $state | ConvertTo-Json | Set-Content -LiteralPath $StateFile -Encoding UTF8
         } else {
           try {
@@ -183,11 +190,13 @@ while ($true) {
             $current = Get-Content -LiteralPath $QueueFile -Raw -Encoding UTF8
             if ((Get-Hash $current) -eq $hash) { Set-Content -LiteralPath $QueueFile -Value "" -Encoding UTF8; $state.lastHash = Get-Hash "" } else { $state.lastHash = $hash }
             $state.failedHash = ""
+            $state.waitingForKey = $false
             $state | ConvertTo-Json | Set-Content -LiteralPath $StateFile -Encoding UTF8
             Add-Log "Queue task completed."
           } catch {
             Add-Help ("Queue process nahi ho saki: " + $_.Exception.Message)
             $state.failedHash = $hash
+            $state.waitingForKey = $false
             $state | ConvertTo-Json | Set-Content -LiteralPath $StateFile -Encoding UTF8
             Add-Log "Queue task failed; help.txt updated."
           } finally { $apiKey = $null }
